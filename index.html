@@ -4,10 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Markt-Dashboard: Aktien, ETFs &amp; News</title>
-
-  <!-- Bibliothek für die Jahrescharts -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <title>Markt-Dashboard: Aktien, ETFs und Tagesschau</title>
 
   <style>
     * {
@@ -16,16 +13,8 @@
       padding: 0;
     }
 
-    :root {
-      color-scheme: dark;
-    }
-
     body {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: #0b0e14;
+      background-color: #0b0e14;
       color: #f1f5f9;
       font-family:
         -apple-system,
@@ -33,33 +22,34 @@
         "Segoe UI",
         Roboto,
         sans-serif;
-    }
-
-    button,
-    input {
-      font: inherit;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     button {
+      font: inherit;
       cursor: pointer;
     }
 
     button:focus-visible,
-    input:focus-visible,
     a:focus-visible {
       outline: 2px solid #fbbf24;
-      outline-offset: 2px;
+      outline-offset: 3px;
     }
 
-    /* Kopfbereich */
+    /* =====================================================
+       KOPFZEILE
+       ===================================================== */
 
     header {
+      min-height: 64px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 58px;
-      padding: 10px 18px;
+      gap: 16px;
       background: #111622;
       border-bottom: 1px solid #1e293b;
       flex-shrink: 0;
@@ -68,19 +58,19 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.05rem;
+      gap: 12px;
+      font-size: 1.2rem;
       font-weight: 700;
       white-space: nowrap;
     }
 
     .badge {
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .badge-aktien {
@@ -95,56 +85,46 @@
       border: 1px solid rgba(16, 185, 129, 0.4);
     }
 
-    .badge-news {
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-
     .tabs {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .tab-btn,
-    .control-btn {
-      padding: 7px 10px;
-      border: 1px solid #28354d;
+    .pause-btn {
+      padding: 8px 12px;
       border-radius: 8px;
+      border: 1px solid #28354d;
       background: #1a2234;
       color: #cbd5e1;
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
     .tab-btn.active {
-      border-color: #3b82f6;
-      background: #2563eb;
       color: #ffffff;
+      background: #2563eb;
+      border-color: #3b82f6;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.35);
     }
 
-    .control-btn:hover,
-    .tab-btn:hover {
+    .tab-btn:hover,
+    .pause-btn:hover {
       filter: brightness(1.15);
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .clock {
+    .clock-box {
       color: #cbd5e1;
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 600;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Fortschrittsbalken */
+    /* Fortschritt bis zum nächsten Chart-Slide */
 
     .progress-track {
       height: 3px;
@@ -153,17 +133,175 @@
     }
 
     .progress-fill {
-      width: 0;
       height: 100%;
+      width: 0;
       background: linear-gradient(90deg, #3b82f6, #10b981);
       transition: width 0.2s linear;
     }
 
-    /* Slides */
+    /* =====================================================
+       HAUPTLAYOUT
+       ===================================================== */
 
     main {
-      position: relative;
       flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 2fr);
+      gap: 16px;
+      padding: 16px 20px;
+      overflow: hidden;
+    }
+
+    .card {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #131824;
+      border: 1px solid #222c3f;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      background: #181f2e;
+      border-bottom: 1px solid #222c3f;
+      color: #93c5fd;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-header span:last-child {
+      white-space: nowrap;
+    }
+
+    .card-header.news-title {
+      color: #fbbf24;
+    }
+
+    .card-header.etf-title {
+      color: #6ee7b7;
+    }
+
+    .card-body {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* =====================================================
+       LINKE SPALTE: TAGESSCHAU
+       ===================================================== */
+
+    .news-panel {
+      min-height: 0;
+    }
+
+    .news-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 22px;
+      overflow-y: auto;
+    }
+
+    .news-source {
+      color: #fbbf24;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .news-date {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .news-headline {
+      font-size: clamp(1.3rem, 2.1vw, 2.3rem);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .news-headline a {
+      color: #f1f5f9;
+      text-decoration: none;
+    }
+
+    .news-headline a:hover {
+      color: #fbbf24;
+      text-decoration: underline;
+    }
+
+    .news-summary {
+      color: #cbd5e1;
+      font-size: clamp(1rem, 1.1vw, 1.2rem);
+      line-height: 1.55;
+    }
+
+    .news-status {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #28354d;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .news-status a {
+      color: #93c5fd;
+    }
+
+    .news-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      background: #181f2e;
+      border-top: 1px solid #222c3f;
+      flex-shrink: 0;
+    }
+
+    .news-control-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .news-control-btn {
+      min-width: 40px;
+      padding: 6px 10px;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .news-counter {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================
+       RECHTE SPALTE: CHART-SLIDES
+       ===================================================== */
+
+    .charts-panel {
+      position: relative;
+      min-width: 0;
       min-height: 0;
       overflow: hidden;
     }
@@ -171,14 +309,11 @@
     .slide {
       position: absolute;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 14px 18px;
       opacity: 0;
       visibility: hidden;
       transition:
-        opacity 0.5s ease,
-        visibility 0.5s ease;
+        opacity 0.6s ease-in-out,
+        visibility 0.6s ease-in-out;
     }
 
     .slide.active {
@@ -187,15 +322,7 @@
       visibility: visible;
     }
 
-    .split-layout {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      height: 100%;
-      min-height: 0;
-    }
-
-    .col-stack {
+    .grid-2 {
       display: grid;
       grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 14px;
@@ -220,287 +347,85 @@
       min-height: 0;
     }
 
-    /* Karten */
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      border: 1px solid #222c3f;
-      border-radius: 12px;
-      background: #131824;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 11px;
-      border-bottom: 1px solid #222c3f;
-      background: #181f2e;
-      color: #93c5fd;
-      font-size: 0.8rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .card-header span:last-child {
-      white-space: nowrap;
-    }
-
-    .card-header.etf-title {
-      color: #6ee7b7;
-    }
-
-    .card-header.news-title {
-      color: #fbbf24;
-    }
-
-    .card-body {
-      width: 100%;
-      min-height: 0;
-      flex: 1;
-    }
-
-    /* Kurskarten */
-
-    .chart-card-body {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px;
-    }
-
-    .quote-info {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px 13px;
-      min-height: 20px;
-      color: #cbd5e1;
-      font-size: 0.78rem;
-      flex-shrink: 0;
-    }
-
-    .quote-info strong {
-      font-size: 0.86rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .positive {
-      color: #34d399;
-    }
-
-    .negative {
-      color: #f87171;
-    }
-
-    .neutral {
-      color: #cbd5e1;
-    }
-
-    .quote-date,
-    .chart-status {
-      color: #94a3b8;
-      font-size: 0.74rem;
-    }
-
-    .chart-status.error {
-      color: #fca5a5;
-    }
-
-    .chart-area {
-      position: relative;
-      width: 100%;
-      min-height: 0;
-      flex: 1;
-    }
-
-    .chart-area canvas {
-      display: block;
-    }
-
-    /* TradingView */
-
-    .news-widget,
+    .chart-widget,
     .tradingview-widget-container,
     .tradingview-widget-container__widget {
       width: 100%;
       height: 100%;
     }
 
-    /* Tagesschau */
-
-    .tagesschau-card {
-      height: 100%;
-    }
-
-    .tagesschau-panel {
-      height: 100%;
-      padding: 18px;
-      overflow-y: auto;
-    }
-
-    .tagesschau-status {
-      margin-bottom: 15px;
-      color: #94a3b8;
-      font-size: 0.88rem;
-    }
-
-    .tagesschau-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-    }
-
-    .tagesschau-item {
-      padding: 15px;
-      border: 1px solid #28354d;
-      border-radius: 10px;
-      background: #181f2e;
-    }
-
-    .tagesschau-item time {
-      display: block;
-      margin-bottom: 8px;
-      color: #94a3b8;
-      font-size: 0.78rem;
-    }
-
-    .tagesschau-item a {
-      color: #fbbf24;
-      font-weight: 700;
-      line-height: 1.35;
-      text-decoration: none;
-    }
-
-    .tagesschau-item a:hover {
-      text-decoration: underline;
-    }
-
-    .tagesschau-item p {
-      margin-top: 8px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      line-height: 1.4;
-    }
-
-    /* Einstellungen */
-
-    dialog {
-      width: min(520px, calc(100% - 30px));
-      margin: auto;
-      padding: 22px;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      background: #131824;
-      color: #f1f5f9;
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.75);
-    }
-
-    dialog h2 {
-      margin-bottom: 12px;
-      font-size: 1.15rem;
-    }
-
-    dialog p {
-      margin-bottom: 12px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-
-    dialog a {
-      color: #93c5fd;
-    }
-
-    dialog label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    dialog input {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #475569;
-      border-radius: 7px;
-      background: #0b0e14;
-      color: #ffffff;
-    }
-
-    .dialog-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .primary-btn {
-      padding: 8px 12px;
-      border: 1px solid #3b82f6;
-      border-radius: 8px;
-      background: #2563eb;
-      color: white;
-      font-weight: 600;
-    }
-
-    /* Fußbereich */
+    /* =====================================================
+       TICKER
+       ===================================================== */
 
     footer {
-      height: 44px;
-      overflow: hidden;
-      border-top: 1px solid #1e293b;
+      height: 46px;
       background: #0f131d;
+      border-top: 1px solid #1e293b;
+      overflow: hidden;
       flex-shrink: 0;
     }
 
-    /* Kleinere Bildschirme */
+    /* =====================================================
+       KLEINERE BILDSCHIRME
+       ===================================================== */
 
     @media (max-width: 1100px) {
       header {
         flex-wrap: wrap;
         justify-content: center;
       }
+
+      .brand {
+        font-size: 1rem;
+      }
+
+      .tab-btn,
+      .pause-btn {
+        font-size: 0.8rem;
+      }
     }
 
-    @media (max-width: 650px) {
-      .slide {
+    @media (max-width: 700px) {
+      body {
+        height: 100dvh;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+        gap: 10px;
         padding: 10px;
       }
 
-      .split-layout,
-      .grid-2x2,
-      .grid-3 {
-        overflow-y: auto;
+      .news-content {
+        padding: 14px;
+        gap: 10px;
       }
 
-      .split-layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto;
+      .news-headline {
+        font-size: 1.2rem;
       }
 
-      .col-stack {
-        grid-template-rows: repeat(2, 280px);
+      .news-summary {
+        font-size: 0.9rem;
       }
 
+      .news-status {
+        padding-top: 8px;
+      }
+
+      .grid-2,
       .grid-2x2,
       .grid-3 {
         grid-template-columns: 1fr;
         grid-template-rows: none;
-        grid-auto-rows: 280px;
+        grid-auto-rows: 260px;
+        overflow-y: auto;
       }
 
-      .tagesschau-list {
-        grid-template-columns: 1fr;
+      .card-header {
+        font-size: 0.75rem;
       }
     }
 
@@ -514,22 +439,26 @@
 </head>
 
 <body>
+  <!-- =====================================================
+       KOPFZEILE
+       ===================================================== -->
+
   <header>
     <div class="brand">
       <span>Markt-Dashboard</span>
 
       <span id="category-badge" class="badge badge-aktien">
-        Aktien &amp; News
+        Aktien
       </span>
     </div>
 
-    <nav class="tabs" aria-label="Dashboard-Seiten">
+    <nav class="tabs" aria-label="Chart-Übersichten">
       <button
         class="tab-btn active"
         type="button"
         onclick="goToSlide(0)"
       >
-        1. Aktien &amp; News
+        1. Aktien
       </button>
 
       <button
@@ -537,7 +466,7 @@
         type="button"
         onclick="goToSlide(1)"
       >
-        2. ETFs: Welt, DAX &amp; Tech
+        2. DAX &amp; ETFs
       </button>
 
       <button
@@ -545,20 +474,12 @@
         type="button"
         onclick="goToSlide(2)"
       >
-        3. ETFs: Branchen &amp; Regionen
-      </button>
-
-      <button
-        class="tab-btn"
-        type="button"
-        onclick="goToSlide(3)"
-      >
-        4. Tagesschau
+        3. Branchen &amp; Regionen
       </button>
 
       <button
         id="pause-btn"
-        class="control-btn"
+        class="pause-btn"
         type="button"
         onclick="togglePause()"
         aria-pressed="false"
@@ -567,438 +488,287 @@
       </button>
     </nav>
 
-    <div class="header-right">
-      <button
-        class="control-btn"
-        type="button"
-        onclick="openSettings()"
-      >
-        ⚙ API
-      </button>
-
-      <span id="clock" class="clock">--:-- Uhr</span>
-    </div>
+    <div class="clock-box" id="clock">--:-- Uhr</div>
   </header>
 
   <div class="progress-track" aria-hidden="true">
-    <div id="progress-bar" class="progress-fill"></div>
+    <div class="progress-fill" id="progress-bar"></div>
   </div>
 
   <main>
-    <!-- ================================================
-         SLIDE 1: AKTIEN UND UNTERNEHMENSNACHRICHTEN
-         ================================================ -->
+    <!-- ===================================================
+         LINKE SPALTE: TAGESSCHAU-NACHRICHTEN
+         =================================================== -->
 
-    <section
-      class="slide active"
-      data-category="Aktien &amp; News"
-      data-type="aktien"
-      aria-label="Aktien und Unternehmensnachrichten"
-    >
-      <div class="split-layout">
+    <aside class="card news-panel" aria-label="Tagesschau-Nachrichten">
+      <div class="card-header news-title">
+        <span>📰 Aktuelle Tagesschau-Nachrichten</span>
+        <span>tagesschau.de</span>
+      </div>
 
-        <div class="col-stack">
+      <div class="news-content">
+        <div class="news-source">Tagesschau</div>
 
-          <div class="card quote-card" data-key="DTE">
-            <div class="card-header">
-              <span>Aktie · Deutsche Telekom AG</span>
-              <span>DTE</span>
-            </div>
+        <time id="news-date" class="news-date"></time>
 
-            <div class="card-body chart-card-body">
-              <div class="quote-info">
-                <span class="chart-status">
-                  Bitte API-Schlüssel eingeben.
-                </span>
-              </div>
+        <h2 id="news-headline" class="news-headline">
+          Nachrichten werden geladen …
+        </h2>
 
-              <div class="chart-area">
-                <canvas aria-label="Jahreschart Deutsche Telekom"></canvas>
-              </div>
-            </div>
-          </div>
+        <p id="news-summary" class="news-summary"></p>
 
-          <div class="card quote-card" data-key="KWS">
-            <div class="card-header">
-              <span>Aktie · KWS SAAT SE &amp; Co. KGaA</span>
-              <span>KWS</span>
-            </div>
+        <div id="news-status" class="news-status" role="status">
+          Verbindung zur Tagesschau wird hergestellt.
+        </div>
+      </div>
 
-            <div class="card-body chart-card-body">
-              <div class="quote-info">
-                <span class="chart-status">
-                  Bitte API-Schlüssel eingeben.
-                </span>
-              </div>
+      <div class="news-controls">
+        <div class="news-control-buttons">
+          <button
+            class="news-control-btn"
+            type="button"
+            onclick="previousNews()"
+            aria-label="Vorherige Nachricht"
+          >
+            ◀
+          </button>
 
-              <div class="chart-area">
-                <canvas aria-label="Jahreschart KWS SAAT"></canvas>
-              </div>
-            </div>
-          </div>
-
+          <button
+            class="news-control-btn"
+            type="button"
+            onclick="nextNews()"
+            aria-label="Nächste Nachricht"
+          >
+            ▶
+          </button>
         </div>
 
-        <div class="col-stack">
+        <span id="news-counter" class="news-counter">
+          0 / 0
+        </span>
+      </div>
+    </aside>
+
+    <!-- ===================================================
+         RECHTE SPALTE: WECHSELNDE CHARTS
+         =================================================== -->
+
+    <div class="charts-panel">
+
+      <!-- SLIDE 1: Aktien -->
+
+      <section
+        class="slide active"
+        data-category="Aktien"
+        data-type="aktien"
+        aria-label="Aktien-Charts"
+      >
+        <div class="grid-2">
 
           <div class="card">
-            <div class="card-header news-title">
-              <span>📰 News · Deutsche Telekom</span>
-              <span>TradingView</span>
+            <div class="card-header">
+              <span>Aktie · Deutsche Telekom AG</span>
+              <span>XETR:DTE</span>
             </div>
 
             <div class="card-body">
               <div
-                class="news-widget"
+                class="chart-widget"
+                data-name="Deutsche Telekom AG"
                 data-symbol="XETR:DTE"
               ></div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-header news-title">
-              <span>📰 News · KWS SAAT</span>
-              <span>TradingView</span>
+            <div class="card-header">
+              <span>Aktie · KWS SAAT SE &amp; Co. KGaA</span>
+              <span>XETR:KWS</span>
             </div>
 
             <div class="card-body">
               <div
-                class="news-widget"
+                class="chart-widget"
+                data-name="KWS SAAT SE"
                 data-symbol="XETR:KWS"
               ></div>
             </div>
           </div>
 
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================================================
-         SLIDE 2: DAX UND ETFS
-         ================================================ -->
+      <!-- SLIDE 2: DAX und ETFs -->
 
-    <section
-      class="slide"
-      data-category="ETFs &amp; Indizes (1/2)"
-      data-type="etf"
-      aria-label="DAX und ETFs"
-    >
-      <div class="grid-2x2">
+      <section
+        class="slide"
+        data-category="DAX &amp; ETFs"
+        data-type="etf"
+        aria-label="DAX und ETFs"
+      >
+        <div class="grid-2x2">
 
-        <div class="card quote-card" data-key="DAX">
-          <div class="card-header etf-title">
-            <span>Index · DAX</span>
-            <span>DAX</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>Index · DAX Performance-Index</span>
+              <span>INDEX:DEU40</span>
             </div>
 
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart DAX"></canvas>
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="DAX Index"
+                data-symbol="INDEX:DEU40"
+              ></div>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · iShares Core MSCI World UCITS</span>
+              <span>XETR:EUNL</span>
+            </div>
+
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="MSCI World (iShares)"
+                data-symbol="XETR:EUNL"
+              ></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · VanEck Semiconductor UCITS</span>
+              <span>XETR:VVSM</span>
+            </div>
+
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="VanEck Semiconductor"
+                data-symbol="XETR:VVSM"
+              ></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · iShares STOXX Europe 600 Banks</span>
+              <span>XETR:EXV1</span>
+            </div>
+
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="STOXX 600 Banks"
+                data-symbol="XETR:EXV1"
+              ></div>
+            </div>
+          </div>
+
         </div>
+      </section>
 
-        <div class="card quote-card" data-key="EUNL">
-          <div class="card-header etf-title">
-            <span>ETF · iShares Core MSCI World UCITS</span>
-            <span>EUNL</span>
-          </div>
+      <!-- SLIDE 3: Branchen und Regionen -->
 
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
+      <section
+        class="slide"
+        data-category="Branchen &amp; Regionen"
+        data-type="etf"
+        aria-label="ETFs für Branchen und Regionen"
+      >
+        <div class="grid-3">
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · STOXX Europe 600 Construction &amp; Materials</span>
+              <span>XETR:EXV8</span>
             </div>
 
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart MSCI World ETF"></canvas>
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="STOXX 600 Construction"
+                data-symbol="XETR:EXV8"
+              ></div>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · iShares MSCI EM Latin America</span>
+              <span>XETR:IUSC</span>
+            </div>
+
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="MSCI EM Latin America"
+                data-symbol="XETR:IUSC"
+              ></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header etf-title">
+              <span>ETF · Xtrackers MSCI Africa Top 50 Swap 1C</span>
+              <span>XETR:XMKA</span>
+            </div>
+
+            <div class="card-body">
+              <div
+                class="chart-widget"
+                data-name="MSCI Africa Top 50 1C"
+                data-symbol="XETR:XMKA"
+              ></div>
+            </div>
+          </div>
+
         </div>
+      </section>
 
-        <div class="card quote-card" data-key="VVSM">
-          <div class="card-header etf-title">
-            <span>ETF · VanEck Semiconductor UCITS</span>
-            <span>VVSM</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
-            </div>
-
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart VanEck Semiconductor"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <div class="card quote-card" data-key="EXV1">
-          <div class="card-header etf-title">
-            <span>ETF · iShares STOXX Europe 600 Banks</span>
-            <span>EXV1</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
-            </div>
-
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart STOXX Europe 600 Banks"></canvas>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================================================
-         SLIDE 3: BRANCHEN UND REGIONEN
-         ================================================ -->
-
-    <section
-      class="slide"
-      data-category="ETFs (2/2)"
-      data-type="etf"
-      aria-label="ETFs für Branchen und Regionen"
-    >
-      <div class="grid-3">
-
-        <div class="card quote-card" data-key="EXV8">
-          <div class="card-header etf-title">
-            <span>ETF · STOXX Europe 600 Construction &amp; Materials</span>
-            <span>EXV8</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
-            </div>
-
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart Construction und Materials"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <div class="card quote-card" data-key="IUSC">
-          <div class="card-header etf-title">
-            <span>ETF · iShares MSCI EM Latin America</span>
-            <span>IUSC</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
-            </div>
-
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart Latin America ETF"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <div class="card quote-card" data-key="XMKA">
-          <div class="card-header etf-title">
-            <span>ETF · Xtrackers MSCI Africa Top 50 Swap 1C</span>
-            <span>XMKA</span>
-          </div>
-
-          <div class="card-body chart-card-body">
-            <div class="quote-info">
-              <span class="chart-status">
-                Bitte API-Schlüssel eingeben.
-              </span>
-            </div>
-
-            <div class="chart-area">
-              <canvas aria-label="Jahreschart Africa Top 50 ETF"></canvas>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================================================
-         SLIDE 4: TAGESSCHAU
-         ================================================ -->
-
-    <section
-      class="slide"
-      data-category="Tagesschau"
-      data-type="news"
-      aria-label="Aktuelle Tagesschau-Nachrichten"
-    >
-      <div class="card tagesschau-card">
-
-        <div class="card-header news-title">
-          <span>📰 Aktuelle Nachrichten · Tagesschau</span>
-          <span>Quelle: tagesschau.de</span>
-        </div>
-
-        <div class="card-body">
-          <div class="tagesschau-panel">
-
-            <p
-              id="tagesschau-status"
-              class="tagesschau-status"
-              role="status"
-            >
-              Nachrichten werden geladen …
-            </p>
-
-            <div
-              id="tagesschau-list"
-              class="tagesschau-list"
-            ></div>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
+    </div>
   </main>
 
-  <!-- TradingView-Laufband -->
+  <!-- =====================================================
+       TICKER-LAUFBAND
+       ===================================================== -->
 
   <footer>
     <div id="ticker-widget"></div>
   </footer>
 
-  <!-- API-Einstellungen -->
-
-  <dialog id="settings-dialog">
-    <h2>Kursdaten einrichten</h2>
-
-    <p>
-      Für Jahrescharts und Kursveränderungen wird ein
-      Twelve-Data-API-Schlüssel benötigt.
-    </p>
-
-    <p>
-      Registriere dich bei
-      <a
-        href="https://twelvedata.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Twelve Data
-      </a>
-      und füge deinen Schlüssel hier ein.
-    </p>
-
-    <p>
-      Der Schlüssel wird in diesem Browser gespeichert und bei
-      API-Anfragen an Twelve Data übertragen. Er ist im Browser
-      einsehbar und sollte daher nicht als Geheimnis behandelt werden.
-    </p>
-
-    <label for="api-key-input">
-      Twelve-Data-API-Schlüssel
-    </label>
-
-    <input
-      id="api-key-input"
-      type="password"
-      autocomplete="off"
-      placeholder="API-Schlüssel eingeben"
-    >
-
-    <div class="dialog-actions">
-      <button
-        class="primary-btn"
-        type="button"
-        onclick="saveApiKey()"
-      >
-        Speichern und Kurse laden
-      </button>
-
-      <button
-        class="control-btn"
-        type="button"
-        onclick="deleteApiKey()"
-      >
-        Schlüssel löschen
-      </button>
-
-      <button
-        class="control-btn"
-        type="button"
-        onclick="closeSettings()"
-      >
-        Schließen
-      </button>
-    </div>
-  </dialog>
-
   <script>
     /* =====================================================
-       KONFIGURATION
+       EINSTELLUNGEN
        ===================================================== */
 
-    /*
-      Diese Symbole müssen beim Datenanbieter verfügbar sein.
-      Bei mehrdeutigen Symbolen oder nicht verfügbaren Werten
-      die Angaben anhand der Twelve-Data-Symbolsuche prüfen
-      und hier anpassen.
+    // Alle 20 Sekunden die Chart-Übersicht wechseln.
+    const SLIDE_DURATION_MS = 20000;
 
-      "exchange" wird als eigener API-Parameter übertragen.
-      Falls der Anbieter einen anderen Börsen-Code verlangt,
-      diesen entsprechend ändern.
-    */
-    const INSTRUMENTS = [
-      { key: 'DTE',  symbol: 'DTE',  exchange: 'XETRA' },
-      { key: 'KWS',  symbol: 'KWS',  exchange: 'XETRA' },
-      { key: 'DAX',  symbol: 'DAX',  exchange: '' },
-      { key: 'EUNL', symbol: 'EUNL', exchange: 'XETRA' },
-      { key: 'VVSM', symbol: 'VVSM', exchange: 'XETRA' },
-      { key: 'EXV1', symbol: 'EXV1', exchange: 'XETRA' },
-      { key: 'EXV8', symbol: 'EXV8', exchange: 'XETRA' },
-      { key: 'IUSC', symbol: 'IUSC', exchange: 'XETRA' },
-      { key: 'XMKA', symbol: 'XMKA', exchange: 'XETRA' }
-    ];
+    // Alle 12 Sekunden eine andere Tagesschau-Meldung anzeigen.
+    const NEWS_ROTATION_MS = 12000;
 
-    const API_KEY_STORAGE = 'markt_dashboard_twelve_data_key';
+    // Alle fünf Minuten neue Meldungen abrufen.
+    const NEWS_REFRESH_MS = 5 * 60 * 1000;
 
-    // Zwischen den Anfragen warten, um API-Limits zu schonen.
-    const REQUEST_DELAY_MS = 9000;
-
-    // Nach Abschluss eines vollständigen Durchlaufs erneut laden.
-    const QUOTE_REFRESH_MS = 30 * 60 * 1000;
+    // Maximale Anzahl gespeicherter Meldungen.
+    const NEWS_LIMIT = 20;
 
     const TAGESSCHAU_API =
       'https://www.tagesschau.de/api2u/news/';
-
-    const NEWS_REFRESH_MS = 5 * 60 * 1000;
-    const NEWS_LIMIT = 12;
-
-    const SLIDE_DURATION_MS = 20000;
-    const TICK_MS = 200;
 
     /* =====================================================
        UHR
        ===================================================== */
 
     function updateClock() {
+      const now = new Date();
+
       document.getElementById('clock').textContent =
-        new Date().toLocaleTimeString('de-DE', {
+        now.toLocaleTimeString('de-DE', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit'
@@ -1009,83 +779,84 @@
     setInterval(updateClock, 1000);
 
     /* =====================================================
-       SLIDE-STEUERUNG
+       CHART-SLIDE-STEUERUNG
        ===================================================== */
 
     const slides = document.querySelectorAll('.slide');
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const progressBar = document.getElementById('progress-bar');
-    const categoryBadge = document.getElementById('category-badge');
-    const pauseButton = document.getElementById('pause-btn');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+
+    const progressBar =
+      document.getElementById('progress-bar');
+
+    const categoryBadge =
+      document.getElementById('category-badge');
+
+    const pauseBtn =
+      document.getElementById('pause-btn');
 
     let currentSlide = 0;
     let isPaused = false;
-    let elapsed = 0;
+    let slideElapsed = 0;
+    let newsElapsed = 0;
+
+    const TICK_MS = 200;
 
     function goToSlide(index) {
       slides[currentSlide].classList.remove('active');
-      tabButtons[currentSlide].classList.remove('active');
+      tabBtns[currentSlide].classList.remove('active');
 
       currentSlide =
         ((index % slides.length) + slides.length) % slides.length;
 
-      elapsed = 0;
+      slideElapsed = 0;
 
-      const slide = slides[currentSlide];
+      const activeSlide = slides[currentSlide];
 
-      slide.classList.add('active');
-      tabButtons[currentSlide].classList.add('active');
+      activeSlide.classList.add('active');
+      tabBtns[currentSlide].classList.add('active');
 
-      categoryBadge.textContent = slide.dataset.category;
+      categoryBadge.textContent = activeSlide.dataset.category;
 
-      if (slide.dataset.type === 'aktien') {
+      if (activeSlide.dataset.type === 'aktien') {
         categoryBadge.className = 'badge badge-aktien';
-      } else if (slide.dataset.type === 'news') {
-        categoryBadge.className = 'badge badge-news';
       } else {
         categoryBadge.className = 'badge badge-etf';
       }
 
       progressBar.style.width = '0%';
-
-      requestAnimationFrame(function () {
-        renderActiveCharts();
-      });
     }
 
     function togglePause() {
       isPaused = !isPaused;
 
-      pauseButton.textContent = isPaused ? '▶ Start' : '⏸ Auto';
-
-      pauseButton.setAttribute(
-        'aria-pressed',
-        String(isPaused)
-      );
+      pauseBtn.textContent = isPaused ? '▶ Start' : '⏸ Auto';
+      pauseBtn.setAttribute('aria-pressed', String(isPaused));
     }
 
     setInterval(function () {
       if (isPaused) return;
 
-      elapsed += TICK_MS;
+      slideElapsed += TICK_MS;
+      newsElapsed += TICK_MS;
 
       const percentage = Math.min(
-        (elapsed / SLIDE_DURATION_MS) * 100,
+        (slideElapsed / SLIDE_DURATION_MS) * 100,
         100
       );
 
       progressBar.style.width = percentage + '%';
 
-      if (elapsed >= SLIDE_DURATION_MS) {
+      if (slideElapsed >= SLIDE_DURATION_MS) {
         goToSlide(currentSlide + 1);
+      }
+
+      if (newsElapsed >= NEWS_ROTATION_MS) {
+        nextNews();
       }
     }, TICK_MS);
 
+    // Pfeiltasten links/rechts wechseln die Chart-Übersicht.
     document.addEventListener('keydown', function (event) {
-      if (document.getElementById('settings-dialog').open) {
-        return;
-      }
-
       if (event.key === 'ArrowRight') {
         goToSlide(currentSlide + 1);
       } else if (event.key === 'ArrowLeft') {
@@ -1094,657 +865,17 @@
     });
 
     /* =====================================================
-       API-SCHLÜSSEL
+       TRADINGVIEW-WIDGETS
        ===================================================== */
 
-    const settingsDialog =
-      document.getElementById('settings-dialog');
-
-    const apiKeyInput =
-      document.getElementById('api-key-input');
-
-    function getApiKey() {
-      try {
-        return localStorage.getItem(API_KEY_STORAGE) || '';
-      } catch (error) {
-        return '';
-      }
-    }
-
-    function openSettings() {
-      apiKeyInput.value = getApiKey();
-      settingsDialog.showModal();
-    }
-
-    function closeSettings() {
-      settingsDialog.close();
-    }
-
-    function saveApiKey() {
-      const key = apiKeyInput.value.trim();
-
-      if (!key) {
-        alert('Bitte einen API-Schlüssel eingeben.');
-        return;
-      }
-
-      try {
-        localStorage.setItem(API_KEY_STORAGE, key);
-      } catch (error) {
-        alert(
-          'Der Schlüssel konnte im Browser nicht gespeichert werden.'
-        );
-        return;
-      }
-
-      settingsDialog.close();
-      startQuoteRefresh();
-    }
-
-    function deleteApiKey() {
-      try {
-        localStorage.removeItem(API_KEY_STORAGE);
-      } catch (error) {
-        console.error(error);
-      }
-
-      apiKeyInput.value = '';
-
-      // Laufenden Ladedurchlauf ungültig machen.
-      quoteGeneration++;
-
-      clearTimeout(quoteRefreshTimer);
-
-      quoteData = {};
-      clearAllCharts();
-
-      document.querySelectorAll('.quote-card').forEach(function (card) {
-        setCardStatus(card, 'Bitte API-Schlüssel eingeben.', false);
-      });
-    }
-
-    /* =====================================================
-       HILFSFUNKTIONEN
-       ===================================================== */
-
-    function sleep(milliseconds) {
-      return new Promise(function (resolve) {
-        setTimeout(resolve, milliseconds);
-      });
-    }
-
-    function formatNumber(value) {
-      return Number(value).toLocaleString('de-DE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function formatSigned(value) {
-      const sign = value > 0 ? '+' : '';
-      return sign + formatNumber(value);
-    }
-
-    function formatDate(value) {
-      if (!value || typeof value !== 'string') {
-        return 'unbekannt';
-      }
-
-      const parts = value.split('-');
-
-      if (parts.length !== 3) {
-        return value;
-      }
-
-      return parts[2] + '.' + parts[1] + '.' + parts[0];
-    }
-
-    function changeClass(value) {
-      if (value > 0) return 'positive';
-      if (value < 0) return 'negative';
-      return 'neutral';
-    }
-
-    function createTextElement(tag, className, text) {
-      const element = document.createElement(tag);
-
-      if (className) {
-        element.className = className;
-      }
-
-      element.textContent = text;
-      return element;
-    }
-
-    function setCardStatus(card, message, isError) {
-      const info = card.querySelector('.quote-info');
-
-      const status = createTextElement(
-        'span',
-        isError ? 'chart-status error' : 'chart-status',
-        message
-      );
-
-      info.replaceChildren(status);
-    }
-
-    function getCard(key) {
-      return document.querySelector(
-        '.quote-card[data-key="' + key + '"]'
-      );
-    }
-
-    /*
-      Ermittelt den Jahresstichtag anhand des letzten
-      verfügbaren Kursdatums.
-
-      29. Februar wird auf den 28. Februar des Vorjahres
-      zurückgesetzt.
-    */
-    function oneYearBefore(dateString) {
-      const parts = dateString.split('-').map(Number);
-
-      const year = parts[0] - 1;
-      const month = parts[1];
-      let day = parts[2];
-
-      const maxDay = new Date(
-        Date.UTC(year, month, 0)
-      ).getUTCDate();
-
-      day = Math.min(day, maxDay);
-
-      return [
-        String(year).padStart(4, '0'),
-        String(month).padStart(2, '0'),
-        String(day).padStart(2, '0')
-      ].join('-');
-    }
-
-    /* =====================================================
-       KURSDATEN
-       ===================================================== */
-
-    let quoteData = {};
-    let quoteGeneration = 0;
-    let quoteRefreshTimer = null;
-
-    const chartInstances = new Map();
-
-    function clearAllCharts() {
-      chartInstances.forEach(function (chart) {
-        chart.destroy();
-      });
-
-      chartInstances.clear();
-    }
-
-    function clearChart(key) {
-      const chart = chartInstances.get(key);
-
-      if (chart) {
-        chart.destroy();
-        chartInstances.delete(key);
-      }
-    }
-
-    async function fetchInstrument(instrument, apiKey) {
-      const url = new URL(
-        'https://api.twelvedata.com/time_series'
-      );
-
-      url.searchParams.set('symbol', instrument.symbol);
-      url.searchParams.set('interval', '1day');
-
-      /*
-        300 tägliche Werte reichen normalerweise für mehr als
-        ein Börsenjahr. Bei fehlender Historie wird kein
-        Jahresvergleich erfunden.
-      */
-      url.searchParams.set('outputsize', '300');
-      url.searchParams.set('apikey', apiKey);
-
-      if (instrument.exchange) {
-        url.searchParams.set(
-          'exchange',
-          instrument.exchange
-        );
-      }
-
-      const response = await fetch(url.toString());
-
-      if (!response.ok) {
-        throw new Error('API-Antwort: HTTP ' + response.status);
-      }
-
-      const data = await response.json();
-
-      if (data.status === 'error' || data.code) {
-        throw new Error(
-          data.message || 'Fehler beim Datenanbieter'
-        );
-      }
-
-      if (!Array.isArray(data.values)) {
-        throw new Error('Keine Kursdaten erhalten');
-      }
-
-      const points = data.values
-        .map(function (item) {
-          return {
-            date: item.datetime,
-            close: Number(item.close)
-          };
-        })
-        .filter(function (point) {
-          return (
-            typeof point.date === 'string' &&
-            /^\d{4}-\d{2}-\d{2}$/.test(point.date) &&
-            Number.isFinite(point.close) &&
-            point.close > 0
-          );
-        })
-        .sort(function (a, b) {
-          return a.date.localeCompare(b.date);
-        });
-
-      if (points.length < 2) {
-        throw new Error(
-          'Zu wenige Kurse für den Tagesvergleich verfügbar'
-        );
-      }
-
-      const latest = points[points.length - 1];
-      const previous = points[points.length - 2];
-
-      const targetDate = oneYearBefore(latest.date);
-
-      const yearCandidates = points.filter(function (point) {
-        return point.date <= targetDate;
-      });
-
-      const yearBase = yearCandidates.length
-        ? yearCandidates[yearCandidates.length - 1]
-        : null;
-
-      const dayChange = latest.close - previous.close;
-      const dayPercent = (dayChange / previous.close) * 100;
-
-      let yearChange = null;
-      let yearPercent = null;
-
-      if (yearBase) {
-        yearChange = latest.close - yearBase.close;
-        yearPercent = (yearChange / yearBase.close) * 100;
-      }
-
-      const chartStart = yearBase
-        ? yearBase.date
-        : points[0].date;
-
-      return {
-        ok: true,
-        latestDate: latest.date,
-        latestClose: latest.close,
-        previousDate: previous.date,
-        dayChange: dayChange,
-        dayPercent: dayPercent,
-        yearBaseDate: yearBase ? yearBase.date : null,
-        yearChange: yearChange,
-        yearPercent: yearPercent,
-        currency: data.meta && data.meta.currency
-          ? data.meta.currency
-          : '',
-        points: points.filter(function (point) {
-          return point.date >= chartStart;
-        })
-      };
-    }
-
-    function updateQuoteInfo(card, data) {
-      const info = card.querySelector('.quote-info');
-      info.replaceChildren();
-
-      if (!data || !data.ok) {
-        const message = data && data.error
-          ? data.error
-          : 'Kursdaten nicht verfügbar.';
-
-        setCardStatus(card, message, true);
-        return;
-      }
-
-      const unit = data.currency
-        ? ' ' + data.currency
-        : '';
-
-      const latest = createTextElement(
-        'span',
-        '',
-        'Kurs: ' + formatNumber(data.latestClose) + unit
-      );
-
-      const day = createTextElement(
-        'strong',
-        changeClass(data.dayPercent),
-        'Tag: ' + formatSigned(data.dayPercent) + ' %'
-      );
-
-      day.title =
-        'Gegenüber ' +
-        formatDate(data.previousDate) +
-        ': ' +
-        formatSigned(data.dayChange) +
-        unit;
-
-      let year;
-
-      if (data.yearPercent === null) {
-        year = createTextElement(
-          'span',
-          'chart-status',
-          '1 Jahr: nicht verfügbar'
-        );
-
-        year.title =
-          'Für den Jahresvergleich fehlen ältere Kurse.';
-      } else {
-        year = createTextElement(
-          'strong',
-          changeClass(data.yearPercent),
-          '1 Jahr: ' + formatSigned(data.yearPercent) + ' %'
-        );
-
-        year.title =
-          'Seit ' +
-          formatDate(data.yearBaseDate) +
-          ': ' +
-          formatSigned(data.yearChange) +
-          unit;
-      }
-
-      const date = createTextElement(
-        'span',
-        'quote-date',
-        'Stand: ' + formatDate(data.latestDate)
-      );
-
-      info.append(latest, day, year, date);
-    }
-
-    function renderChart(card, data) {
-      const key = card.dataset.key;
-      const canvas = card.querySelector('canvas');
-
-      clearChart(key);
-
-      if (!data || !data.ok || !data.points.length) {
-        return;
-      }
-
-      if (typeof Chart === 'undefined') {
-        const info = card.querySelector('.quote-info');
-
-        info.appendChild(
-          createTextElement(
-            'span',
-            'chart-status error',
-            'Chart-Bibliothek konnte nicht geladen werden.'
-          )
-        );
-
-        return;
-      }
-
-      const referenceChange =
-        data.yearPercent !== null
-          ? data.yearPercent
-          : data.dayPercent;
-
-      const lineColor =
-        referenceChange >= 0 ? '#34d399' : '#f87171';
-
-      const fillColor =
-        referenceChange >= 0
-          ? 'rgba(52, 211, 153, 0.12)'
-          : 'rgba(248, 113, 113, 0.12)';
-
-      const chart = new Chart(canvas, {
-        type: 'line',
-
-        data: {
-          labels: data.points.map(function (point) {
-            return point.date;
-          }),
-
-          datasets: [{
-            label: 'Tageskurs',
-            data: data.points.map(function (point) {
-              return point.close;
-            }),
-            borderColor: lineColor,
-            backgroundColor: fillColor,
-            fill: true,
-            borderWidth: 2,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            tension: 0.1
-          }]
-        },
-
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-
-          interaction: {
-            mode: 'index',
-            intersect: false
-          },
-
-          plugins: {
-            legend: {
-              display: false
-            },
-
-            tooltip: {
-              callbacks: {
-                title: function (items) {
-                  return formatDate(items[0].label);
-                },
-
-                label: function (context) {
-                  const unit = data.currency
-                    ? ' ' + data.currency
-                    : '';
-
-                  return (
-                    'Kurs: ' +
-                    formatNumber(context.parsed.y) +
-                    unit
-                  );
-                }
-              }
-            }
-          },
-
-          scales: {
-            x: {
-              ticks: {
-                color: '#94a3b8',
-                maxTicksLimit: 6,
-                maxRotation: 0,
-
-                callback: function (value) {
-                  const label = this.getLabelForValue(value);
-                  const parts = label.split('-');
-
-                  if (parts.length !== 3) {
-                    return label;
-                  }
-
-                  return parts[1] + '/' + parts[0].slice(2);
-                }
-              },
-
-              grid: {
-                color: 'rgba(148, 163, 184, 0.08)'
-              }
-            },
-
-            y: {
-              position: 'right',
-
-              ticks: {
-                color: '#94a3b8',
-                maxTicksLimit: 5,
-
-                callback: function (value) {
-                  return formatNumber(value);
-                }
-              },
-
-              grid: {
-                color: 'rgba(148, 163, 184, 0.12)'
-              }
-            }
-          }
-        }
-      });
-
-      chartInstances.set(key, chart);
-    }
-
-    function renderActiveCharts() {
-      slides[currentSlide]
-        .querySelectorAll('.quote-card')
-        .forEach(function (card) {
-          const data = quoteData[card.dataset.key];
-
-          if (data) {
-            updateQuoteInfo(card, data);
-            renderChart(card, data);
-          }
-        });
-    }
-
-    async function loadQuotes(generation) {
-      const apiKey = getApiKey();
-
-      if (!apiKey) {
-        return;
-      }
-
-      for (let index = 0; index < INSTRUMENTS.length; index++) {
-        if (generation !== quoteGeneration) {
-          return;
-        }
-
-        const instrument = INSTRUMENTS[index];
-        const card = getCard(instrument.key);
-
-        if (!quoteData[instrument.key]) {
-          setCardStatus(card, 'Kursdaten werden geladen …', false);
-        }
-
-        try {
-          const result = await fetchInstrument(
-            instrument,
-            apiKey
-          );
-
-          if (generation !== quoteGeneration) {
-            return;
-          }
-
-          quoteData[instrument.key] = result;
-          updateQuoteInfo(card, result);
-
-          if (card.closest('.slide').classList.contains('active')) {
-            renderChart(card, result);
-          }
-
-        } catch (error) {
-          if (generation !== quoteGeneration) {
-            return;
-          }
-
-          /*
-            Bei einem fehlgeschlagenen Update bleiben vorhandene
-            Daten sichtbar. Beim ersten Laden wird der Fehler
-            direkt in der Karte angezeigt.
-          */
-          if (!quoteData[instrument.key]) {
-            quoteData[instrument.key] = {
-              ok: false,
-              error:
-                'Nicht verfügbar: ' +
-                (error.message || 'unbekannter Fehler')
-            };
-
-            updateQuoteInfo(card, quoteData[instrument.key]);
-            clearChart(instrument.key);
-          } else {
-            console.error(
-              'Aktualisierung fehlgeschlagen:',
-              instrument.key,
-              error
-            );
-          }
-        }
-
-        if (index < INSTRUMENTS.length - 1) {
-          await sleep(REQUEST_DELAY_MS);
-        }
-      }
-
-      if (generation === quoteGeneration) {
-        quoteRefreshTimer = setTimeout(function () {
-          loadQuotes(generation);
-        }, QUOTE_REFRESH_MS);
-      }
-    }
-
-    function startQuoteRefresh() {
-      quoteGeneration++;
-
-      clearTimeout(quoteRefreshTimer);
-
-      quoteData = {};
-      clearAllCharts();
-
-      document.querySelectorAll('.quote-card').forEach(function (card) {
-        setCardStatus(card, 'Warte auf Kursdaten …', false);
-      });
-
-      loadQuotes(quoteGeneration);
-    }
-
-    if (getApiKey()) {
-      startQuoteRefresh();
-    }
-
-    /* =====================================================
-       TRADINGVIEW
-       ===================================================== */
-
-    function createTradingViewWidget(
-      target,
-      scriptName,
-      configuration
-    ) {
+    function createTradingViewWidget(target, scriptName, config) {
       const container = document.createElement('div');
-
-      container.className =
-        'tradingview-widget-container';
+      container.className = 'tradingview-widget-container';
 
       const widget = document.createElement('div');
-
-      widget.className =
-        'tradingview-widget-container__widget';
+      widget.className = 'tradingview-widget-container__widget';
 
       const script = document.createElement('script');
-
       script.type = 'text/javascript';
       script.async = true;
 
@@ -1752,94 +883,270 @@
         'https://s3.tradingview.com/external-embedding/' +
         scriptName;
 
-      script.textContent = JSON.stringify(configuration);
+      script.textContent = JSON.stringify(config);
 
       container.appendChild(widget);
-      container.appendChild(script);
-
       target.appendChild(container);
+
+      // Das Skript erst hinzufügen, nachdem der Container im DOM ist.
+      container.appendChild(script);
     }
 
-    document.querySelectorAll('.news-widget').forEach(function (target) {
+    function initializeCharts() {
+      document.querySelectorAll('.chart-widget').forEach(
+        function (target) {
+          const name = target.dataset.name;
+          const symbol = target.dataset.symbol;
+
+          createTradingViewWidget(
+            target,
+            'embed-widget-symbol-overview.js',
+            {
+              symbols: [
+                [name, symbol + '|12M']
+              ],
+
+              chartOnly: false,
+              width: '100%',
+              height: '100%',
+              autosize: true,
+
+              locale: 'de_DE',
+              colorTheme: 'dark',
+              isTransparent: true,
+
+              showVolume: false,
+              showMA: false,
+
+              hideDateRanges: false,
+              hideMarketStatus: false,
+              hideSymbolLogo: false,
+
+              scalePosition: 'right',
+              scaleMode: 'Normal',
+
+              fontSize: '13',
+              valuesTracking: '1',
+
+              changeMode: 'price-and-percent',
+              chartType: 'area',
+
+              // Jahresansicht zuerst; weitere Zeiträume sind auswählbar.
+              dateRanges: [
+                '12m|1D',
+                '1d|1',
+                '1m|30',
+                '3m|60',
+                '60m|1W',
+                'all|1M'
+              ]
+            }
+          );
+        }
+      );
+    }
+
+    function initializeTicker() {
       createTradingViewWidget(
-        target,
-        'embed-widget-timeline.js',
+        document.getElementById('ticker-widget'),
+        'embed-widget-ticker-tape.js',
         {
-          feedMode: 'symbol',
-          symbol: target.dataset.symbol,
+          symbols: [
+            {
+              description: 'DAX',
+              proName: 'INDEX:DEU40'
+            },
+            {
+              description: 'Dt. Telekom',
+              proName: 'XETR:DTE'
+            },
+            {
+              description: 'KWS Saat',
+              proName: 'XETR:KWS'
+            },
+            {
+              description: 'MSCI World',
+              proName: 'XETR:EUNL'
+            },
+            {
+              description: 'VanEck Semicon',
+              proName: 'XETR:VVSM'
+            },
+            {
+              description: 'STOXX 600 Banks',
+              proName: 'XETR:EXV1'
+            },
+            {
+              description: 'STOXX 600 Constr.',
+              proName: 'XETR:EXV8'
+            },
+            {
+              description: 'MSCI Latin America',
+              proName: 'XETR:IUSC'
+            },
+            {
+              description: 'MSCI Africa Top 50',
+              proName: 'XETR:XMKA'
+            }
+          ],
+
+          showSymbolLogo: true,
           isTransparent: true,
           displayMode: 'regular',
-          width: '100%',
-          height: '100%',
           colorTheme: 'dark',
           locale: 'de_DE'
         }
       );
-    });
+    }
 
-    createTradingViewWidget(
-      document.getElementById('ticker-widget'),
-      'embed-widget-ticker-tape.js',
-      {
-        symbols: [
-          {
-            description: 'DAX',
-            proName: 'INDEX:DEU40'
-          },
-          {
-            description: 'Dt. Telekom',
-            proName: 'XETR:DTE'
-          },
-          {
-            description: 'KWS Saat',
-            proName: 'XETR:KWS'
-          },
-          {
-            description: 'MSCI World',
-            proName: 'XETR:EUNL'
-          },
-          {
-            description: 'VanEck Semicon',
-            proName: 'XETR:VVSM'
-          },
-          {
-            description: 'STOXX 600 Banks',
-            proName: 'XETR:EXV1'
-          },
-          {
-            description: 'STOXX 600 Constr.',
-            proName: 'XETR:EXV8'
-          },
-          {
-            description: 'MSCI Latin America',
-            proName: 'XETR:IUSC'
-          },
-          {
-            description: 'MSCI Africa Top 50',
-            proName: 'XETR:XMKA'
-          }
-        ],
-        showSymbolLogo: true,
-        isTransparent: true,
-        displayMode: 'regular',
-        colorTheme: 'dark',
-        locale: 'de_DE'
-      }
-    );
+    initializeCharts();
+    initializeTicker();
 
     /* =====================================================
        TAGESSCHAU-NACHRICHTEN
        ===================================================== */
 
-    async function loadTagesschauNews() {
-      const status =
-        document.getElementById('tagesschau-status');
+    const newsDate =
+      document.getElementById('news-date');
 
-      const list =
-        document.getElementById('tagesschau-list');
+    const newsHeadline =
+      document.getElementById('news-headline');
+
+    const newsSummary =
+      document.getElementById('news-summary');
+
+    const newsStatus =
+      document.getElementById('news-status');
+
+    const newsCounter =
+      document.getElementById('news-counter');
+
+    let newsItems = [];
+    let currentNews = 0;
+    let newsLoading = false;
+
+    function safeTagesschauUrl(value) {
+      try {
+        const url = new URL(value);
+
+        if (
+          url.protocol === 'https:' &&
+          (
+            url.hostname === 'www.tagesschau.de' ||
+            url.hostname === 'tagesschau.de'
+          )
+        ) {
+          return url.href;
+        }
+      } catch (error) {
+        // Ungültige Links werden nicht angezeigt.
+      }
+
+      return null;
+    }
+
+    function renderNews() {
+      if (newsItems.length === 0) {
+        newsDate.textContent = '';
+        newsDate.removeAttribute('datetime');
+
+        newsHeadline.textContent =
+          'Keine Nachrichten verfügbar.';
+
+        newsSummary.textContent = '';
+        newsCounter.textContent = '0 / 0';
+
+        return;
+      }
+
+      const item = newsItems[currentNews];
+
+      newsHeadline.replaceChildren();
+
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.title;
+
+      newsHeadline.appendChild(link);
+      newsSummary.textContent = item.summary;
+
+      if (item.date) {
+        const date = new Date(item.date);
+
+        if (!Number.isNaN(date.getTime())) {
+          newsDate.dateTime = date.toISOString();
+
+          newsDate.textContent =
+            date.toLocaleString('de-DE', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }) + ' Uhr';
+        } else {
+          newsDate.textContent = '';
+          newsDate.removeAttribute('datetime');
+        }
+      } else {
+        newsDate.textContent = '';
+        newsDate.removeAttribute('datetime');
+      }
+
+      newsCounter.textContent =
+        (currentNews + 1) + ' / ' + newsItems.length;
+    }
+
+    function nextNews() {
+      newsElapsed = 0;
+
+      if (newsItems.length === 0) return;
+
+      currentNews = (currentNews + 1) % newsItems.length;
+      renderNews();
+    }
+
+    function previousNews() {
+      newsElapsed = 0;
+
+      if (newsItems.length === 0) return;
+
+      currentNews =
+        (currentNews - 1 + newsItems.length) % newsItems.length;
+
+      renderNews();
+    }
+
+    function showNewsError() {
+      newsStatus.replaceChildren();
+
+      const message = document.createTextNode(
+        newsItems.length > 0
+          ? 'Aktualisierung fehlgeschlagen. Die zuletzt geladenen Meldungen bleiben sichtbar. '
+          : 'Nachrichten konnten nicht geladen werden. '
+      );
+
+      const link = document.createElement('a');
+      link.href = 'https://www.tagesschau.de/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Tagesschau direkt öffnen';
+
+      newsStatus.appendChild(message);
+      newsStatus.appendChild(link);
+    }
+
+    async function loadTagesschauNews() {
+      if (newsLoading) return;
+
+      newsLoading = true;
 
       try {
-        const response = await fetch(TAGESSCHAU_API);
+        const response = await fetch(TAGESSCHAU_API, {
+          cache: 'no-store'
+        });
 
         if (!response.ok) {
           throw new Error('HTTP ' + response.status);
@@ -1851,87 +1158,43 @@
           throw new Error('Unerwartetes Antwortformat');
         }
 
-        const fragment =
-          document.createDocumentFragment();
+        const items = [];
 
-        let count = 0;
+        for (const item of data.news) {
+          if (items.length >= NEWS_LIMIT) break;
 
-        for (const news of data.news) {
-          if (count >= NEWS_LIMIT) {
-            break;
-          }
+          const url = safeTagesschauUrl(item.detailsweb);
 
-          let url;
+          if (!url) continue;
 
-          try {
-            url = new URL(news.detailsweb);
-
-            if (
-              url.protocol !== 'https:' ||
-              url.hostname !== 'www.tagesschau.de'
-            ) {
-              continue;
-            }
-
-          } catch (error) {
-            continue;
-          }
-
-          const article = document.createElement('article');
-          article.className = 'tagesschau-item';
-
-          if (news.date) {
-            const date = new Date(news.date);
-
-            if (!Number.isNaN(date.getTime())) {
-              const time = document.createElement('time');
-
-              time.dateTime = date.toISOString();
-
-              time.textContent =
-                date.toLocaleString('de-DE', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                }) + ' Uhr';
-
-              article.appendChild(time);
-            }
-          }
-
-          const link = document.createElement('a');
-
-          link.href = url.href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = news.title || 'Meldung öffnen';
-
-          article.appendChild(link);
-
-          if (news.firstSentence) {
-            const summary = document.createElement('p');
-
-            summary.textContent = news.firstSentence;
-            article.appendChild(summary);
-          }
-
-          fragment.appendChild(article);
-          count++;
+          items.push({
+            url: url,
+            title:
+              typeof item.title === 'string' && item.title
+                ? item.title
+                : 'Meldung öffnen',
+            summary:
+              typeof item.firstSentence === 'string'
+                ? item.firstSentence
+                : '',
+            date: item.date || ''
+          });
         }
 
-        list.replaceChildren(fragment);
-
-        if (count > 0) {
-          status.textContent =
-            'Aktualisiert: ' +
-            new Date().toLocaleTimeString('de-DE') +
-            ' Uhr';
-        } else {
-          status.textContent =
-            'Aktuell konnten keine Meldungen angezeigt werden.';
+        if (items.length === 0) {
+          throw new Error('Keine verwendbaren Meldungen erhalten');
         }
+
+        newsItems = items;
+        currentNews = 0;
+        newsElapsed = 0;
+
+        renderNews();
+
+        newsStatus.textContent =
+          'Zuletzt aktualisiert: ' +
+          new Date().toLocaleTimeString('de-DE') +
+          ' Uhr · Quelle: tagesschau.de';
 
       } catch (error) {
         console.error(
@@ -1939,9 +1202,14 @@
           error
         );
 
-        status.textContent =
-          'Nachrichten konnten nicht geladen werden. ' +
-          'Möglicherweise blockiert die API den Browserzugriff.';
+        if (newsItems.length === 0) {
+          renderNews();
+        }
+
+        showNewsError();
+
+      } finally {
+        newsLoading = false;
       }
     }
 
