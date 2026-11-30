@@ -21,22 +21,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
+      padding: 10px 24px;
       background-color: #111622;
       border-bottom: 1px solid #1e293b;
-      height: 64px;
+      height: 58px;
       flex-shrink: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 1.25rem;
+      gap: 12px;
+      font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: 0.3px;
     }
     .badge {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
@@ -56,9 +56,9 @@
       background: #1a2234;
       color: #94a3b8;
       border: 1px solid #28354d;
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.25s ease;
@@ -73,15 +73,15 @@
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      margin-left: 8px;
+      margin-left: 6px;
     }
 
     .clock-box {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 600;
       color: #cbd5e1;
       font-variant-numeric: tabular-nums;
@@ -101,7 +101,7 @@
       transition: width 0.2s linear;
     }
 
-    /* Hauptbereich mit überlagernden Slides (kein Neuladen / kein Flackern) */
+    /* Hauptbereich mit überlagernden Slides */
     main {
       position: relative;
       flex: 1;
@@ -111,7 +111,7 @@
     .slide {
       position: absolute;
       top: 0; right: 0; bottom: 0; left: 0;
-      padding: 18px 24px;
+      padding: 14px 20px;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
@@ -128,13 +128,13 @@
     .split-layout {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
-      gap: 20px;
+      gap: 16px;
       height: 100%;
     }
     .col-stack {
       display: grid;
       grid-template-rows: 1fr 1fr;
-      gap: 18px;
+      gap: 14px;
       height: 100%;
     }
 
@@ -143,13 +143,13 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
-      gap: 18px;
+      gap: 14px;
       height: 100%;
     }
     .grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 18px;
+      gap: 16px;
       height: 100%;
     }
 
@@ -157,17 +157,17 @@
     .card {
       background: #131824;
       border: 1px solid #222c3f;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .card-header {
-      padding: 8px 14px;
+      padding: 5px 12px;
       background: #181f2e;
       border-bottom: 1px solid #222c3f;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: #93c5fd;
       display: flex;
@@ -182,11 +182,12 @@
       flex: 1;
       width: 100%;
       height: 100%;
+      min-height: 0;
     }
 
     /* Ticker-Laufband unten */
     footer {
-      height: 46px;
+      height: 44px;
       background: #0f131d;
       border-top: 1px solid #1e293b;
       flex-shrink: 0;
@@ -225,7 +226,7 @@
         <div class="col-stack">
           <div class="card">
             <div class="card-header">
-              <span>Aktie · Deutsche Telekom AG (XETRA)</span>
+              <span>Aktie · Deutsche Telekom AG (Tagesverlauf)</span>
               <span>XETR:DTE</span>
             </div>
             <div class="card-body">
@@ -242,13 +243,20 @@
                   "isTransparent": true,
                   "autosize": true,
                   "showVolume": false,
-                  "hideDateRanges": false,
+                  "showMA": false,
+                  "hideDateRanges": true,
+                  "hideMarketStatus": false,
+                  "hideSymbolLogo": false,
                   "scalePosition": "right",
                   "scaleMode": "Normal",
+                  "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                   "fontSize": "13",
+                  "headerFontSize": "medium",
+                  "noTimeScale": false,
                   "valuesTracking": "1",
                   "changeMode": "price-and-percent",
-                  "chartType": "area"
+                  "chartType": "area",
+                  "dateRanges": ["1d|1"]
                 }
                 </script>
               </div>
@@ -257,7 +265,7 @@
 
           <div class="card">
             <div class="card-header">
-              <span>Aktie · KWS SAAT SE &amp; Co. KGaA (XETRA)</span>
+              <span>Aktie · KWS SAAT SE &amp; Co. KGaA (Tagesverlauf)</span>
               <span>XETR:KWS</span>
             </div>
             <div class="card-body">
@@ -274,13 +282,20 @@
                   "isTransparent": true,
                   "autosize": true,
                   "showVolume": false,
-                  "hideDateRanges": false,
+                  "showMA": false,
+                  "hideDateRanges": true,
+                  "hideMarketStatus": false,
+                  "hideSymbolLogo": false,
                   "scalePosition": "right",
                   "scaleMode": "Normal",
+                  "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                   "fontSize": "13",
+                  "headerFontSize": "medium",
+                  "noTimeScale": false,
                   "valuesTracking": "1",
                   "changeMode": "price-and-percent",
-                  "chartType": "area"
+                  "chartType": "area",
+                  "dateRanges": ["1d|1"]
                 }
                 </script>
               </div>
@@ -349,7 +364,7 @@
         <!-- DAX -->
         <div class="card">
           <div class="card-header" style="color:#6ee7b7;">
-            <span>Index · DAX Performance-Index</span>
+            <span>Index · DAX Performance-Index (Tagesverlauf)</span>
             <span>INDEX:DEU40</span>
           </div>
           <div class="card-body">
@@ -366,12 +381,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -381,7 +404,7 @@
         <!-- iShares Core MSCI World -->
         <div class="card">
           <div class="card-header" style="color:#6ee7b7;">
-            <span>ETF · iShares Core MSCI World UCITS</span>
+            <span>ETF · iShares Core MSCI World UCITS (Tagesverlauf)</span>
             <span>XETR:EUNL</span>
           </div>
           <div class="card-body">
@@ -398,12 +421,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -413,7 +444,7 @@
         <!-- VanEck Semiconductor -->
         <div class="card">
           <div class="card-header" style="color:#6ee7b7;">
-            <span>ETF · VanEck Semiconductor UCITS</span>
+            <span>ETF · VanEck Semiconductor UCITS (Tagesverlauf)</span>
             <span>XETR:VVSM</span>
           </div>
           <div class="card-body">
@@ -430,12 +461,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -445,7 +484,7 @@
         <!-- iShares STOXX Europe 600 Banks -->
         <div class="card">
           <div class="card-header" style="color:#6ee7b7;">
-            <span>ETF · iShares STOXX Europe 600 Banks</span>
+            <span>ETF · iShares STOXX Europe 600 Banks (Tagesverlauf)</span>
             <span>XETR:EXV1</span>
           </div>
           <div class="card-body">
@@ -462,12 +501,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -501,12 +548,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -533,12 +588,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -565,12 +628,20 @@
                 "isTransparent": true,
                 "autosize": true,
                 "showVolume": false,
-                "hideDateRanges": false,
+                "showMA": false,
+                "hideDateRanges": true,
+                "hideMarketStatus": false,
+                "hideSymbolLogo": false,
                 "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
                 "fontSize": "13",
+                "headerFontSize": "medium",
+                "noTimeScale": false,
                 "valuesTracking": "1",
                 "changeMode": "price-and-percent",
-                "chartType": "area"
+                "chartType": "area",
+                "dateRanges": ["1d|1"]
               }
               </script>
             </div>
@@ -640,7 +711,6 @@
       slides[currentSlide].classList.add('active');
       tabBtns[currentSlide].classList.add('active');
 
-      // Badge oben links anpassen
       const activeSlide = slides[currentSlide];
       categoryBadge.innerHTML = activeSlide.getAttribute('data-category');
       if (activeSlide.getAttribute('data-type') === 'aktien') {
