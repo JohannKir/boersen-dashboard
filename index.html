@@ -2,119 +2,676 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <title>Börsen-Dashboard: DAX & Telekom</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Börsen-Dashboard: Aktien, ETFs & News</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #0f1117;
-      color: #ffffff;
+      background-color: #0b0e14;
+      color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 24px;
       overflow: hidden;
     }
+
+    /* Obere Navigations- & Statusleiste */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
-      font-size: 1.4rem;
-      color: #9aa0a6;
+      padding: 14px 24px;
+      background-color: #111622;
+      border-bottom: 1px solid #1e293b;
+      height: 64px;
+      flex-shrink: 0;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge {
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .badge-aktien { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .badge-etf { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* Tabs für die Slides */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .tab-btn {
+      background: #1a2234;
+      color: #94a3b8;
+      border: 1px solid #28354d;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+    }
+    .pause-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .clock-box {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fortschrittsbalken für Auto-Rotation */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.2s linear;
+    }
+
+    /* Hauptbereich mit überlagernden Slides (kein Neuladen / kein Flackern) */
+    main {
+      position: relative;
       flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      padding: 18px 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    /* Layout Slide 1: Aktien links (58%), News rechts (42%) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
       height: 100%;
     }
+    .col-stack {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 18px;
+      height: 100%;
+    }
+
+    /* Layout Slide 2 & 3: ETF Grid */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 18px;
+      height: 100%;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      height: 100%;
+    }
+
+    /* Karten-Design */
     .card {
-      background: #161922;
-      border-radius: 16px;
+      background: #131824;
+      border: 1px solid #222c3f;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #262b38;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .card-header {
+      padding: 8px 14px;
+      background: #181f2e;
+      border-bottom: 1px solid #222c3f;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .card-header.news-title {
+      color: #fbbf24;
+    }
+    .card-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ticker-Laufband unten */
+    footer {
+      height: 46px;
+      background: #0f131d;
+      border-top: 1px solid #1e293b;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
+
   <header>
-    <span><strong>Marktübersicht</strong> · Live-Kurse</span>
-    <span id="clock"></span>
+    <div class="brand">
+      <span>Markt-Dashboard</span>
+      <span id="category-badge" class="badge badge-aktien">Aktien &amp; News</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="goToSlide(0)">1. Aktien &amp; News</button>
+      <button class="tab-btn" onclick="goToSlide(1)">2. ETFs: Welt, DAX &amp; Tech</button>
+      <button class="tab-btn" onclick="goToSlide(2)">3. ETFs: Branchen &amp; Regionen</button>
+      <button id="pause-btn" class="pause-btn" onclick="togglePause()">⏸ Auto</button>
+    </div>
+
+    <div class="clock-box" id="clock">--:-- Uhr</div>
   </header>
 
-  <div class="grid">
-    <!-- Widget 1: DAX -->
-    <div class="card">
-      <div class="tradingview-widget-container" style="height:100%;width:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-        {
-          "symbols": [["DAX Index", "INDEX:DEU40|1D"]],
-          "chartOnly": false,
-          "width": "100%",
-          "height": "100%",
-          "locale": "de_DE",
-          "colorTheme": "dark",
-          "autosize": true,
-          "showVolume": false,
-          "showMA": false,
-          "hideDateRanges": false,
-          "hideMarketStatus": false,
-          "hideSymbolLogo": false,
-          "scalePosition": "right",
-          "scaleMode": "Normal",
-          "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-          "fontSize": "14",
-          "noTimeScale": false,
-          "valuesTracking": "1",
-          "changeMode": "price-and-percent",
-          "chartType": "area"
-        }
-        </script>
-      </div>
-    </div>
-
-    <!-- Widget 2: Deutsche Telekom -->
-    <div class="card">
-      <div class="tradingview-widget-container" style="height:100%;width:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-        {
-          "symbols": [["Deutsche Telekom AG", "XETR:DTE|1D"]],
-          "chartOnly": false,
-          "width": "100%",
-          "height": "100%",
-          "locale": "de_DE",
-          "colorTheme": "dark",
-          "autosize": true,
-          "showVolume": false,
-          "showMA": false,
-          "hideDateRanges": false,
-          "hideMarketStatus": false,
-          "hideSymbolLogo": false,
-          "scalePosition": "right",
-          "scaleMode": "Normal",
-          "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-          "fontSize": "14",
-          "noTimeScale": false,
-          "valuesTracking": "1",
-          "changeMode": "price-and-percent",
-          "chartType": "area"
-        }
-        </script>
-      </div>
-    </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-bar"></div>
   </div>
 
+  <main>
+    <!-- =========================================================
+         SLIDE 1: EINZELAKTIEN + AKTUELLE NACHRICHTEN ZU DEN AKTIEN
+         ========================================================= -->
+    <section class="slide active" data-category="Aktien &amp; News" data-type="aktien">
+      <div class="split-layout">
+        <!-- Linke Spalte: Aktien-Charts -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <span>Aktie · Deutsche Telekom AG (XETRA)</span>
+              <span>XETR:DTE</span>
+            </div>
+            <div class="card-body">
+              <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                {
+                  "symbols": [["Deutsche Telekom AG", "XETR:DTE|1D"]],
+                  "chartOnly": false,
+                  "width": "100%",
+                  "height": "100%",
+                  "locale": "de_DE",
+                  "colorTheme": "dark",
+                  "isTransparent": true,
+                  "autosize": true,
+                  "showVolume": false,
+                  "hideDateRanges": false,
+                  "scalePosition": "right",
+                  "scaleMode": "Normal",
+                  "fontSize": "13",
+                  "valuesTracking": "1",
+                  "changeMode": "price-and-percent",
+                  "chartType": "area"
+                }
+                </script>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span>Aktie · KWS SAAT SE &amp; Co. KGaA (XETRA)</span>
+              <span>XETR:KWS</span>
+            </div>
+            <div class="card-body">
+              <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                {
+                  "symbols": [["KWS SAAT SE", "XETR:KWS|1D"]],
+                  "chartOnly": false,
+                  "width": "100%",
+                  "height": "100%",
+                  "locale": "de_DE",
+                  "colorTheme": "dark",
+                  "isTransparent": true,
+                  "autosize": true,
+                  "showVolume": false,
+                  "hideDateRanges": false,
+                  "scalePosition": "right",
+                  "scaleMode": "Normal",
+                  "fontSize": "13",
+                  "valuesTracking": "1",
+                  "changeMode": "price-and-percent",
+                  "chartType": "area"
+                }
+                </script>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Nachrichten zu den Aktien -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header news-title">
+              <span>📰 News · Deutsche Telekom</span>
+              <span>Live-Feed</span>
+            </div>
+            <div class="card-body">
+              <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+                {
+                  "feedMode": "symbol",
+                  "symbol": "XETR:DTE",
+                  "isTransparent": true,
+                  "displayMode": "regular",
+                  "width": "100%",
+                  "height": "100%",
+                  "colorTheme": "dark",
+                  "locale": "de_DE"
+                }
+                </script>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header news-title">
+              <span>📰 News · KWS SAAT SE</span>
+              <span>Live-Feed</span>
+            </div>
+            <div class="card-body">
+              <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+                {
+                  "feedMode": "symbol",
+                  "symbol": "XETR:KWS",
+                  "isTransparent": true,
+                  "displayMode": "regular",
+                  "width": "100%",
+                  "height": "100%",
+                  "colorTheme": "dark",
+                  "locale": "de_DE"
+                }
+                </script>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 2: ETFs & INDIZES (TEIL 1: DAX, MSCI WORLD, TECH, BANKEN)
+         ========================================================= -->
+    <section class="slide" data-category="ETFs &amp; Indizes (1/2)" data-type="etf">
+      <div class="grid-2x2">
+        <!-- DAX -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>Index · DAX Performance-Index</span>
+            <span>INDEX:DEU40</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["DAX Index", "INDEX:DEU40|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- iShares Core MSCI World -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · iShares Core MSCI World UCITS</span>
+            <span>XETR:EUNL</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["MSCI World (iShares)", "XETR:EUNL|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- VanEck Semiconductor -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · VanEck Semiconductor UCITS</span>
+            <span>XETR:VVSM</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["VanEck Semiconductor", "XETR:VVSM|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- iShares STOXX Europe 600 Banks -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · iShares STOXX Europe 600 Banks</span>
+            <span>XETR:EXV1</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["STOXX 600 Banks", "XETR:EXV1|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 3: ETFs (TEIL 2: CONSTRUCTION, LATIN AMERICA, AFRICA)
+         ========================================================= -->
+    <section class="slide" data-category="ETFs (2/2)" data-type="etf">
+      <div class="grid-3">
+        <!-- iShares STOXX Europe 600 Construction & Materials -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · STOXX Europe 600 Construction &amp; Materials</span>
+            <span>XETR:EXV8</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["STOXX 600 Construction", "XETR:EXV8|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- iShares MSCI EM Latin America -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · iShares MSCI EM Latin America</span>
+            <span>XETR:IUSC</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["MSCI EM Latin America", "XETR:IUSC|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- Xtrackers MSCI Africa Top 50 Swap UCITS ETF 1C -->
+        <div class="card">
+          <div class="card-header" style="color:#6ee7b7;">
+            <span>ETF · Xtrackers MSCI Africa Top 50 Swap 1C</span>
+            <span>XETR:XMKA</span>
+          </div>
+          <div class="card-body">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["MSCI Africa Top 50 1C", "XETR:XMKA|1D"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "de_DE",
+                "colorTheme": "dark",
+                "isTransparent": true,
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "fontSize": "13",
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Durchlaufender Live-Ticker für alle Werte -->
+  <footer>
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          { "description": "DAX", "proName": "INDEX:DEU40" },
+          { "description": "Dt. Telekom", "proName": "XETR:DTE" },
+          { "description": "KWS Saat", "proName": "XETR:KWS" },
+          { "description": "MSCI World", "proName": "XETR:EUNL" },
+          { "description": "VanEck Semicon", "proName": "XETR:VVSM" },
+          { "description": "STOXX 600 Banks", "proName": "XETR:EXV1" },
+          { "description": "STOXX 600 Constr.", "proName": "XETR:EXV8" },
+          { "description": "MSCI Latin America", "proName": "XETR:IUSC" },
+          { "description": "MSCI Africa Top 50", "proName": "XETR:XMKA" }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "displayMode": "regular",
+        "colorTheme": "dark",
+        "locale": "de_DE"
+      }
+      </script>
+    </div>
+  </footer>
+
   <script>
+    // 1. Live-Uhrzeit
     function updateClock() {
       const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+      document.getElementById('clock').textContent =
+        now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' Uhr';
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    // 2. Dynamische Slide-Steuerung (alle 20 Sekunden)
+    const SLIDE_DURATION_MS = 20000;
+    const slides = document.querySelectorAll('.slide');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const categoryBadge = document.getElementById('category-badge');
+    const pauseBtn = document.getElementById('pause-btn');
+
+    let currentSlide = 0;
+    let isPaused = false;
+    let elapsed = 0;
+    const TICK_MS = 200;
+
+    function goToSlide(index) {
+      slides[currentSlide].classList.remove('active');
+      tabBtns[currentSlide].classList.remove('active');
+
+      currentSlide = (index + slides.length) % slides.length;
+      elapsed = 0;
+
+      slides[currentSlide].classList.add('active');
+      tabBtns[currentSlide].classList.add('active');
+
+      // Badge oben links anpassen
+      const activeSlide = slides[currentSlide];
+      categoryBadge.innerHTML = activeSlide.getAttribute('data-category');
+      if (activeSlide.getAttribute('data-type') === 'aktien') {
+        categoryBadge.className = 'badge badge-aktien';
+      } else {
+        categoryBadge.className = 'badge badge-etf';
+      }
+      progressBar.style.width = '0%';
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '▶ Start' : '⏸ Auto';
+    }
+
+    setInterval(function () {
+      if (isPaused) return;
+      elapsed += TICK_MS;
+      const pct = Math.min((elapsed / SLIDE_DURATION_MS) * 100, 100);
+      progressBar.style.width = pct + '%';
+
+      if (elapsed >= SLIDE_DURATION_MS) {
+        goToSlide(currentSlide + 1);
+      }
+    }, TICK_MS);
+
+    // Steuerung mit TV-Fernbedienung (Pfeiltasten links/rechts)
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+    });
   </script>
 </body>
 </html>
