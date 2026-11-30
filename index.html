@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Börsen-Dashboard: Aktien, ETFs & News</title>
+
+  <title>Börsen-Dashboard: Aktien, ETFs &amp; News</title>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       background-color: #0b0e14;
       color: #f1f5f9;
@@ -16,17 +23,20 @@
       overflow: hidden;
     }
 
-    /* Obere Navigations- & Statusleiste */
+    /* Obere Navigations- und Statusleiste */
+
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       padding: 10px 24px;
       background-color: #111622;
       border-bottom: 1px solid #1e293b;
-      height: 58px;
+      min-height: 58px;
       flex-shrink: 0;
     }
+
     .brand {
       display: flex;
       align-items: center;
@@ -34,7 +44,9 @@
       font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: 0.3px;
+      white-space: nowrap;
     }
+
     .badge {
       font-size: 0.8rem;
       padding: 4px 10px;
@@ -43,32 +55,54 @@
       text-transform: uppercase;
       letter-spacing: 0.6px;
     }
-    .badge-aktien { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
-    .badge-etf { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
 
-    /* Tabs für die Slides */
+    .badge-aktien {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .badge-etf {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-news {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Slide-Buttons */
+
     .tabs {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
     }
+
     .tab-btn {
       background: #1a2234;
       color: #94a3b8;
       border: 1px solid #28354d;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: background 0.25s ease, color 0.25s ease;
     }
+
     .tab-btn.active {
       background: #2563eb;
       color: #ffffff;
       border-color: #3b82f6;
       box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
     }
+
     .pause-btn {
       background: #1e293b;
       color: #e2e8f0;
@@ -77,23 +111,31 @@
       border-radius: 8px;
       font-size: 0.85rem;
       cursor: pointer;
-      margin-left: 6px;
+    }
+
+    .tab-btn:focus-visible,
+    .pause-btn:focus-visible {
+      outline: 2px solid #fbbf24;
+      outline-offset: 2px;
     }
 
     .clock-box {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: #cbd5e1;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    /* Fortschrittsbalken für Auto-Rotation */
+    /* Fortschrittsbalken */
+
     .progress-track {
       width: 100%;
       height: 3px;
       background: #1e293b;
       flex-shrink: 0;
     }
+
     .progress-fill {
       height: 100%;
       width: 0%;
@@ -101,16 +143,19 @@
       transition: width 0.2s linear;
     }
 
-    /* Hauptbereich mit überlagernden Slides */
+    /* Slides */
+
     main {
       position: relative;
       flex: 1;
+      min-height: 0;
       width: 100%;
       overflow: hidden;
     }
+
     .slide {
       position: absolute;
-      top: 0; right: 0; bottom: 0; left: 0;
+      inset: 0;
       padding: 14px 20px;
       opacity: 0;
       visibility: hidden;
@@ -118,42 +163,48 @@
       display: flex;
       flex-direction: column;
     }
+
     .slide.active {
       opacity: 1;
       visibility: visible;
       z-index: 2;
     }
 
-    /* Layout Slide 1: Aktien links (58%), News rechts (42%) */
     .split-layout {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 16px;
       height: 100%;
+      min-height: 0;
     }
+
     .col-stack {
       display: grid;
-      grid-template-rows: 1fr 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
       gap: 14px;
       height: 100%;
+      min-height: 0;
     }
 
-    /* Layout Slide 2 & 3: ETF Grid */
     .grid-2x2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
       gap: 14px;
       height: 100%;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 16px;
-      height: 100%;
+      min-height: 0;
     }
 
-    /* Karten-Design */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Karten */
+
     .card {
       background: #131824;
       border: 1px solid #222c3f;
@@ -161,10 +212,13 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      min-height: 0;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
+
     .card-header {
-      padding: 5px 12px;
+      padding: 6px 12px;
       background: #181f2e;
       border-bottom: 1px solid #222c3f;
       font-size: 0.82rem;
@@ -173,93 +227,228 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       flex-shrink: 0;
     }
+
+    .card-header span:last-child {
+      white-space: nowrap;
+    }
+
     .card-header.news-title {
       color: #fbbf24;
     }
+
+    .card-header.etf-title {
+      color: #6ee7b7;
+    }
+
     .card-body {
       flex: 1;
       width: 100%;
-      height: 100%;
       min-height: 0;
     }
 
-    /* Ticker-Laufband unten */
+    .tradingview-widget-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    .tradingview-widget-container__widget {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tagesschau-Slide */
+
+    .tagesschau-card {
+      height: 100%;
+    }
+
+    .tagesschau-panel {
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .tagesschau-status {
+      color: #94a3b8;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .tagesschau-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .tagesschau-item {
+      background: #181f2e;
+      border: 1px solid #28354d;
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .tagesschau-item time {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .tagesschau-item a {
+      color: #fbbf24;
+      font-weight: 700;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+
+    .tagesschau-item a:hover,
+    .tagesschau-item a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .tagesschau-item p {
+      margin-top: 8px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    /* Ticker */
+
     footer {
       height: 44px;
       background: #0f131d;
       border-top: 1px solid #1e293b;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* Kleine Bildschirme */
+
+    @media (max-width: 1000px) {
+      header {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .brand {
+        font-size: 1rem;
+      }
+
+      .clock-box {
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .slide {
+        padding: 10px;
+      }
+
+      .split-layout,
+      .grid-2x2,
+      .grid-3 {
+        overflow-y: auto;
+      }
+
+      .split-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .col-stack {
+        grid-template-rows: repeat(2, 280px);
+      }
+
+      .grid-2x2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-rows: 280px;
+      }
+
+      .tagesschau-list {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
-<body>
 
+<body>
   <header>
     <div class="brand">
       <span>Markt-Dashboard</span>
-      <span id="category-badge" class="badge badge-aktien">Aktien &amp; News</span>
+      <span id="category-badge" class="badge badge-aktien">
+        Aktien &amp; News
+      </span>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="goToSlide(0)">1. Aktien &amp; News</button>
-      <button class="tab-btn" onclick="goToSlide(1)">2. ETFs: Welt, DAX &amp; Tech</button>
-      <button class="tab-btn" onclick="goToSlide(2)">3. ETFs: Branchen &amp; Regionen</button>
-      <button id="pause-btn" class="pause-btn" onclick="togglePause()">⏸ Auto</button>
-    </div>
+    <nav class="tabs" aria-label="Dashboard-Seiten">
+      <button class="tab-btn active" type="button" onclick="goToSlide(0)">
+        1. Aktien &amp; News
+      </button>
+
+      <button class="tab-btn" type="button" onclick="goToSlide(1)">
+        2. ETFs: Welt, DAX &amp; Tech
+      </button>
+
+      <button class="tab-btn" type="button" onclick="goToSlide(2)">
+        3. ETFs: Branchen &amp; Regionen
+      </button>
+
+      <button class="tab-btn" type="button" onclick="goToSlide(3)">
+        4. Tagesschau
+      </button>
+
+      <button
+        id="pause-btn"
+        class="pause-btn"
+        type="button"
+        onclick="togglePause()"
+        aria-pressed="false"
+      >
+        ⏸ Auto
+      </button>
+    </nav>
 
     <div class="clock-box" id="clock">--:-- Uhr</div>
   </header>
 
-  <div class="progress-track">
+  <div class="progress-track" aria-hidden="true">
     <div class="progress-fill" id="progress-bar"></div>
   </div>
 
   <main>
-    <!-- =========================================================
-         SLIDE 1: EINZELAKTIEN + AKTUELLE NACHRICHTEN ZU DEN AKTIEN
-         ========================================================= -->
-    <section class="slide active" data-category="Aktien &amp; News" data-type="aktien">
+    <!-- =====================================================
+         SLIDE 1: AKTIEN UND UNTERNEHMENSNACHRICHTEN
+         ===================================================== -->
+
+    <section
+      class="slide active"
+      data-category="Aktien &amp; News"
+      data-type="aktien"
+      aria-label="Aktien und Unternehmensnachrichten"
+    >
       <div class="split-layout">
-        <!-- Linke Spalte: Aktien-Charts -->
+
+        <!-- Aktien-Charts -->
         <div class="col-stack">
+
           <div class="card">
             <div class="card-header">
               <span>Aktie · Deutsche Telekom AG (Tagesverlauf)</span>
               <span>XETR:DTE</span>
             </div>
+
             <div class="card-body">
-              <div class="tradingview-widget-container" style="height:100%;width:100%">
-                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-                {
-                  "symbols": [["Deutsche Telekom AG", "XETR:DTE|1D"]],
-                  "chartOnly": false,
-                  "width": "100%",
-                  "height": "100%",
-                  "locale": "de_DE",
-                  "colorTheme": "dark",
-                  "isTransparent": true,
-                  "autosize": true,
-                  "showVolume": false,
-                  "showMA": false,
-                  "hideDateRanges": true,
-                  "hideMarketStatus": false,
-                  "hideSymbolLogo": false,
-                  "scalePosition": "right",
-                  "scaleMode": "Normal",
-                  "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                  "fontSize": "13",
-                  "headerFontSize": "medium",
-                  "noTimeScale": false,
-                  "valuesTracking": "1",
-                  "changeMode": "price-and-percent",
-                  "chartType": "area",
-                  "dateRanges": ["1d|1"]
-                }
-                </script>
-              </div>
+              <div
+                class="chart-widget"
+                data-name="Deutsche Telekom AG"
+                data-symbol="XETR:DTE"
+              ></div>
             </div>
           </div>
 
@@ -268,64 +457,32 @@
               <span>Aktie · KWS SAAT SE &amp; Co. KGaA (Tagesverlauf)</span>
               <span>XETR:KWS</span>
             </div>
+
             <div class="card-body">
-              <div class="tradingview-widget-container" style="height:100%;width:100%">
-                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-                {
-                  "symbols": [["KWS SAAT SE", "XETR:KWS|1D"]],
-                  "chartOnly": false,
-                  "width": "100%",
-                  "height": "100%",
-                  "locale": "de_DE",
-                  "colorTheme": "dark",
-                  "isTransparent": true,
-                  "autosize": true,
-                  "showVolume": false,
-                  "showMA": false,
-                  "hideDateRanges": true,
-                  "hideMarketStatus": false,
-                  "hideSymbolLogo": false,
-                  "scalePosition": "right",
-                  "scaleMode": "Normal",
-                  "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                  "fontSize": "13",
-                  "headerFontSize": "medium",
-                  "noTimeScale": false,
-                  "valuesTracking": "1",
-                  "changeMode": "price-and-percent",
-                  "chartType": "area",
-                  "dateRanges": ["1d|1"]
-                }
-                </script>
-              </div>
+              <div
+                class="chart-widget"
+                data-name="KWS SAAT SE"
+                data-symbol="XETR:KWS"
+              ></div>
             </div>
           </div>
+
         </div>
 
-        <!-- Rechte Spalte: Nachrichten zu den Aktien -->
+        <!-- Unternehmensnachrichten -->
         <div class="col-stack">
+
           <div class="card">
             <div class="card-header news-title">
               <span>📰 News · Deutsche Telekom</span>
               <span>Live-Feed</span>
             </div>
+
             <div class="card-body">
-              <div class="tradingview-widget-container" style="height:100%;width:100%">
-                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
-                {
-                  "feedMode": "symbol",
-                  "symbol": "XETR:DTE",
-                  "isTransparent": true,
-                  "displayMode": "regular",
-                  "width": "100%",
-                  "height": "100%",
-                  "colorTheme": "dark",
-                  "locale": "de_DE"
-                }
-                </script>
-              </div>
+              <div
+                class="news-widget"
+                data-symbol="XETR:DTE"
+              ></div>
             </div>
           </div>
 
@@ -334,362 +491,339 @@
               <span>📰 News · KWS SAAT SE</span>
               <span>Live-Feed</span>
             </div>
+
             <div class="card-body">
-              <div class="tradingview-widget-container" style="height:100%;width:100%">
-                <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
-                {
-                  "feedMode": "symbol",
-                  "symbol": "XETR:KWS",
-                  "isTransparent": true,
-                  "displayMode": "regular",
-                  "width": "100%",
-                  "height": "100%",
-                  "colorTheme": "dark",
-                  "locale": "de_DE"
-                }
-                </script>
-              </div>
+              <div
+                class="news-widget"
+                data-symbol="XETR:KWS"
+              ></div>
             </div>
           </div>
+
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         SLIDE 2: ETFs & INDIZES (TEIL 1: DAX, MSCI WORLD, TECH, BANKEN)
-         ========================================================= -->
-    <section class="slide" data-category="ETFs &amp; Indizes (1/2)" data-type="etf">
+    <!-- =====================================================
+         SLIDE 2: DAX UND ETFS
+         ===================================================== -->
+
+    <section
+      class="slide"
+      data-category="ETFs &amp; Indizes (1/2)"
+      data-type="etf"
+      aria-label="DAX und ETFs"
+    >
       <div class="grid-2x2">
-        <!-- DAX -->
+
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>Index · DAX Performance-Index (Tagesverlauf)</span>
             <span>INDEX:DEU40</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["DAX Index", "INDEX:DEU40|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="DAX Index"
+              data-symbol="INDEX:DEU40"
+            ></div>
           </div>
         </div>
 
-        <!-- iShares Core MSCI World -->
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · iShares Core MSCI World UCITS (Tagesverlauf)</span>
             <span>XETR:EUNL</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["MSCI World (iShares)", "XETR:EUNL|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="MSCI World (iShares)"
+              data-symbol="XETR:EUNL"
+            ></div>
           </div>
         </div>
 
-        <!-- VanEck Semiconductor -->
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · VanEck Semiconductor UCITS (Tagesverlauf)</span>
             <span>XETR:VVSM</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["VanEck Semiconductor", "XETR:VVSM|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="VanEck Semiconductor"
+              data-symbol="XETR:VVSM"
+            ></div>
           </div>
         </div>
 
-        <!-- iShares STOXX Europe 600 Banks -->
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · iShares STOXX Europe 600 Banks (Tagesverlauf)</span>
             <span>XETR:EXV1</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["STOXX 600 Banks", "XETR:EXV1|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="STOXX 600 Banks"
+              data-symbol="XETR:EXV1"
+            ></div>
           </div>
         </div>
+
       </div>
     </section>
 
-    <!-- =========================================================
-         SLIDE 3: ETFs (TEIL 2: CONSTRUCTION, LATIN AMERICA, AFRICA)
-         ========================================================= -->
-    <section class="slide" data-category="ETFs (2/2)" data-type="etf">
+    <!-- =====================================================
+         SLIDE 3: BRANCHEN UND REGIONEN
+         ===================================================== -->
+
+    <section
+      class="slide"
+      data-category="ETFs (2/2)"
+      data-type="etf"
+      aria-label="ETFs für Branchen und Regionen"
+    >
       <div class="grid-3">
-        <!-- iShares STOXX Europe 600 Construction & Materials -->
+
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · STOXX Europe 600 Construction &amp; Materials</span>
             <span>XETR:EXV8</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["STOXX 600 Construction", "XETR:EXV8|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="STOXX 600 Construction"
+              data-symbol="XETR:EXV8"
+            ></div>
           </div>
         </div>
 
-        <!-- iShares MSCI EM Latin America -->
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · iShares MSCI EM Latin America</span>
             <span>XETR:IUSC</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["MSCI EM Latin America", "XETR:IUSC|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="MSCI EM Latin America"
+              data-symbol="XETR:IUSC"
+            ></div>
           </div>
         </div>
 
-        <!-- Xtrackers MSCI Africa Top 50 Swap UCITS ETF 1C -->
         <div class="card">
-          <div class="card-header" style="color:#6ee7b7;">
+          <div class="card-header etf-title">
             <span>ETF · Xtrackers MSCI Africa Top 50 Swap 1C</span>
             <span>XETR:XMKA</span>
           </div>
+
           <div class="card-body">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-              {
-                "symbols": [["MSCI Africa Top 50 1C", "XETR:XMKA|1D"]],
-                "chartOnly": false,
-                "width": "100%",
-                "height": "100%",
-                "locale": "de_DE",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "showVolume": false,
-                "showMA": false,
-                "hideDateRanges": true,
-                "hideMarketStatus": false,
-                "hideSymbolLogo": false,
-                "scalePosition": "right",
-                "scaleMode": "Normal",
-                "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-                "fontSize": "13",
-                "headerFontSize": "medium",
-                "noTimeScale": false,
-                "valuesTracking": "1",
-                "changeMode": "price-and-percent",
-                "chartType": "area",
-                "dateRanges": ["1d|1"]
-              }
-              </script>
-            </div>
+            <div
+              class="chart-widget"
+              data-name="MSCI Africa Top 50 1C"
+              data-symbol="XETR:XMKA"
+            ></div>
           </div>
         </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 4: AKTUELLE TAGESSCHAU-NACHRICHTEN
+         ===================================================== -->
+
+    <section
+      class="slide"
+      data-category="Tagesschau"
+      data-type="news"
+      aria-label="Aktuelle Tagesschau-Nachrichten"
+    >
+      <div class="card tagesschau-card">
+
+        <div class="card-header news-title">
+          <span>📰 Aktuelle Nachrichten · Tagesschau</span>
+          <span>Quelle: tagesschau.de</span>
+        </div>
+
+        <div class="card-body">
+          <div class="tagesschau-panel">
+
+            <p
+              id="tagesschau-status"
+              class="tagesschau-status"
+              role="status"
+            >
+              Nachrichten werden geladen …
+            </p>
+
+            <div id="tagesschau-list" class="tagesschau-list"></div>
+
+          </div>
+        </div>
+
       </div>
     </section>
   </main>
 
-  <!-- Durchlaufender Live-Ticker für alle Werte -->
+  <!-- TradingView-Ticker -->
+
   <footer>
-    <div class="tradingview-widget-container">
-      <div class="tradingview-widget-container__widget"></div>
-      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-      {
-        "symbols": [
-          { "description": "DAX", "proName": "INDEX:DEU40" },
-          { "description": "Dt. Telekom", "proName": "XETR:DTE" },
-          { "description": "KWS Saat", "proName": "XETR:KWS" },
-          { "description": "MSCI World", "proName": "XETR:EUNL" },
-          { "description": "VanEck Semicon", "proName": "XETR:VVSM" },
-          { "description": "STOXX 600 Banks", "proName": "XETR:EXV1" },
-          { "description": "STOXX 600 Constr.", "proName": "XETR:EXV8" },
-          { "description": "MSCI Latin America", "proName": "XETR:IUSC" },
-          { "description": "MSCI Africa Top 50", "proName": "XETR:XMKA" }
-        ],
-        "showSymbolLogo": true,
-        "isTransparent": true,
-        "displayMode": "regular",
-        "colorTheme": "dark",
-        "locale": "de_DE"
-      }
-      </script>
-    </div>
+    <div id="ticker-widget"></div>
   </footer>
 
   <script>
-    // 1. Live-Uhrzeit
+    /* =======================================================
+       1. TRADINGVIEW-WIDGETS
+       ======================================================= */
+
+    function createTradingViewWidget(target, scriptName, config) {
+      const container = document.createElement('div');
+      container.className = 'tradingview-widget-container';
+
+      const widget = document.createElement('div');
+      widget.className = 'tradingview-widget-container__widget';
+
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src =
+        'https://s3.tradingview.com/external-embedding/' + scriptName;
+      script.textContent = JSON.stringify(config);
+
+      container.appendChild(widget);
+      container.appendChild(script);
+      target.appendChild(container);
+    }
+
+    function initializeChartWidgets() {
+      document.querySelectorAll('.chart-widget').forEach(function (target) {
+        target.style.width = '100%';
+        target.style.height = '100%';
+
+        const name = target.dataset.name;
+        const symbol = target.dataset.symbol;
+
+        createTradingViewWidget(
+          target,
+          'embed-widget-symbol-overview.js',
+          {
+            symbols: [[name, symbol + '|1D']],
+            chartOnly: false,
+            width: '100%',
+            height: '100%',
+            locale: 'de_DE',
+            colorTheme: 'dark',
+            isTransparent: true,
+            autosize: true,
+            showVolume: false,
+            showMA: false,
+            hideDateRanges: true,
+            hideMarketStatus: false,
+            hideSymbolLogo: false,
+            scalePosition: 'right',
+            scaleMode: 'Normal',
+            fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+            fontSize: '13',
+            headerFontSize: 'medium',
+            noTimeScale: false,
+            valuesTracking: '1',
+            changeMode: 'price-and-percent',
+            chartType: 'area',
+            dateRanges: ['1d|1']
+          }
+        );
+      });
+    }
+
+    function initializeNewsWidgets() {
+      document.querySelectorAll('.news-widget').forEach(function (target) {
+        target.style.width = '100%';
+        target.style.height = '100%';
+
+        createTradingViewWidget(
+          target,
+          'embed-widget-timeline.js',
+          {
+            feedMode: 'symbol',
+            symbol: target.dataset.symbol,
+            isTransparent: true,
+            displayMode: 'regular',
+            width: '100%',
+            height: '100%',
+            colorTheme: 'dark',
+            locale: 'de_DE'
+          }
+        );
+      });
+    }
+
+    function initializeTicker() {
+      const target = document.getElementById('ticker-widget');
+
+      createTradingViewWidget(
+        target,
+        'embed-widget-ticker-tape.js',
+        {
+          symbols: [
+            { description: 'DAX', proName: 'INDEX:DEU40' },
+            { description: 'Dt. Telekom', proName: 'XETR:DTE' },
+            { description: 'KWS Saat', proName: 'XETR:KWS' },
+            { description: 'MSCI World', proName: 'XETR:EUNL' },
+            { description: 'VanEck Semicon', proName: 'XETR:VVSM' },
+            { description: 'STOXX 600 Banks', proName: 'XETR:EXV1' },
+            { description: 'STOXX 600 Constr.', proName: 'XETR:EXV8' },
+            { description: 'MSCI Latin America', proName: 'XETR:IUSC' },
+            { description: 'MSCI Africa Top 50', proName: 'XETR:XMKA' }
+          ],
+          showSymbolLogo: true,
+          isTransparent: true,
+          displayMode: 'regular',
+          colorTheme: 'dark',
+          locale: 'de_DE'
+        }
+      );
+    }
+
+    initializeChartWidgets();
+    initializeNewsWidgets();
+    initializeTicker();
+
+    /* =======================================================
+       2. UHRZEIT
+       ======================================================= */
+
     function updateClock() {
       const now = new Date();
-      document.getElementById('clock').textContent =
-        now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' Uhr';
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
 
-    // 2. Dynamische Slide-Steuerung (alle 20 Sekunden)
+      document.getElementById('clock').textContent =
+        now.toLocaleTimeString('de-DE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }) + ' Uhr';
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* =======================================================
+       3. SLIDE-STEUERUNG
+       ======================================================= */
+
     const SLIDE_DURATION_MS = 20000;
+    const TICK_MS = 200;
+
     const slides = document.querySelectorAll('.slide');
     const tabBtns = document.querySelectorAll('.tab-btn');
     const progressBar = document.getElementById('progress-bar');
@@ -699,49 +833,179 @@
     let currentSlide = 0;
     let isPaused = false;
     let elapsed = 0;
-    const TICK_MS = 200;
 
     function goToSlide(index) {
       slides[currentSlide].classList.remove('active');
       tabBtns[currentSlide].classList.remove('active');
 
-      currentSlide = (index + slides.length) % slides.length;
+      currentSlide = ((index % slides.length) + slides.length) % slides.length;
       elapsed = 0;
 
-      slides[currentSlide].classList.add('active');
+      const activeSlide = slides[currentSlide];
+      activeSlide.classList.add('active');
       tabBtns[currentSlide].classList.add('active');
 
-      const activeSlide = slides[currentSlide];
-      categoryBadge.innerHTML = activeSlide.getAttribute('data-category');
-      if (activeSlide.getAttribute('data-type') === 'aktien') {
+      categoryBadge.textContent = activeSlide.dataset.category;
+
+      if (activeSlide.dataset.type === 'aktien') {
         categoryBadge.className = 'badge badge-aktien';
+      } else if (activeSlide.dataset.type === 'news') {
+        categoryBadge.className = 'badge badge-news';
       } else {
         categoryBadge.className = 'badge badge-etf';
       }
+
       progressBar.style.width = '0%';
     }
 
     function togglePause() {
       isPaused = !isPaused;
+
       pauseBtn.textContent = isPaused ? '▶ Start' : '⏸ Auto';
+      pauseBtn.setAttribute('aria-pressed', String(isPaused));
     }
 
     setInterval(function () {
       if (isPaused) return;
+
       elapsed += TICK_MS;
-      const pct = Math.min((elapsed / SLIDE_DURATION_MS) * 100, 100);
-      progressBar.style.width = pct + '%';
+
+      const percentage = Math.min(
+        (elapsed / SLIDE_DURATION_MS) * 100,
+        100
+      );
+
+      progressBar.style.width = percentage + '%';
 
       if (elapsed >= SLIDE_DURATION_MS) {
         goToSlide(currentSlide + 1);
       }
     }, TICK_MS);
 
-    // Steuerung mit TV-Fernbedienung (Pfeiltasten links/rechts)
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
-      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+    // Steuerung mit Pfeiltasten, beispielsweise über eine TV-Fernbedienung.
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') {
+        goToSlide(currentSlide + 1);
+      }
+
+      if (event.key === 'ArrowLeft') {
+        goToSlide(currentSlide - 1);
+      }
     });
+
+    /* =======================================================
+       4. TAGESSCHAU-NACHRICHTEN
+       ======================================================= */
+
+    const TAGESSCHAU_API = 'https://www.tagesschau.de/api2u/news/';
+    const NEWS_REFRESH_MS = 5 * 60 * 1000;
+    const NEWS_LIMIT = 12;
+
+    async function loadTagesschauNews() {
+      const status = document.getElementById('tagesschau-status');
+      const list = document.getElementById('tagesschau-list');
+
+      try {
+        const response = await fetch(TAGESSCHAU_API);
+
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.news)) {
+          throw new Error('Unerwartetes Antwortformat der Tagesschau-API');
+        }
+
+        const fragment = document.createDocumentFragment();
+        let count = 0;
+
+        for (const news of data.news) {
+          if (count >= NEWS_LIMIT) break;
+
+          // Nur HTTPS-Links zur Tagesschau anzeigen.
+          let url;
+
+          try {
+            url = new URL(news.detailsweb);
+
+            if (
+              url.protocol !== 'https:' ||
+              url.hostname !== 'www.tagesschau.de'
+            ) {
+              continue;
+            }
+          } catch (error) {
+            continue;
+          }
+
+          const article = document.createElement('article');
+          article.className = 'tagesschau-item';
+
+          if (news.date) {
+            const date = new Date(news.date);
+
+            if (!Number.isNaN(date.getTime())) {
+              const time = document.createElement('time');
+              time.dateTime = date.toISOString();
+
+              time.textContent =
+                date.toLocaleString('de-DE', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) + ' Uhr';
+
+              article.appendChild(time);
+            }
+          }
+
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = news.title || 'Meldung öffnen';
+
+          article.appendChild(link);
+
+          if (news.firstSentence) {
+            const summary = document.createElement('p');
+            summary.textContent = news.firstSentence;
+            article.appendChild(summary);
+          }
+
+          fragment.appendChild(article);
+          count++;
+        }
+
+        list.replaceChildren(fragment);
+
+        if (count > 0) {
+          status.textContent =
+            'Aktualisiert: ' +
+            new Date().toLocaleTimeString('de-DE') +
+            ' Uhr';
+        } else {
+          status.textContent =
+            'Aktuell konnten keine Meldungen angezeigt werden.';
+        }
+      } catch (error) {
+        console.error(
+          'Tagesschau-Nachrichten konnten nicht geladen werden:',
+          error
+        );
+
+        status.textContent =
+          'Nachrichten konnten nicht aktualisiert werden. ' +
+          'Bitte später erneut versuchen.';
+      }
+    }
+
+    loadTagesschauNews();
+    setInterval(loadTagesschauNews, NEWS_REFRESH_MS);
   </script>
 </body>
 </html>
