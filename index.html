@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Markt-Dashboard: Aktien, ETFs und Tagesschau</title>
+  <title>Markt-Dashboard: Aktien, ETFs und Nachrichten</title>
 
   <style>
     * {
@@ -39,9 +39,9 @@
       outline-offset: 3px;
     }
 
-    /* =====================================================
+    /* =========================================
        KOPFZEILE
-       ===================================================== */
+       ========================================= */
 
     header {
       min-height: 64px;
@@ -124,7 +124,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Fortschritt bis zum nächsten Chart-Slide */
+    /* Fortschritt bis zur nächsten Chart-Übersicht */
 
     .progress-track {
       height: 3px;
@@ -139,9 +139,9 @@
       transition: width 0.2s linear;
     }
 
-    /* =====================================================
+    /* =========================================
        HAUPTLAYOUT
-       ===================================================== */
+       ========================================= */
 
     main {
       flex: 1;
@@ -197,27 +197,33 @@
       width: 100%;
     }
 
-    /* =====================================================
-       LINKE SPALTE: TAGESSCHAU
-       ===================================================== */
+    /* =========================================
+       LINKE SPALTE
+       ========================================= */
 
-    .news-panel {
+    .left-column {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
       min-height: 0;
     }
+
+    /* Oben: Tagesschau */
 
     .news-content {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      padding: 22px;
+      gap: 10px;
+      padding: 16px;
       overflow-y: auto;
     }
 
     .news-source {
       color: #fbbf24;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -225,13 +231,13 @@
 
     .news-date {
       color: #94a3b8;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-variant-numeric: tabular-nums;
     }
 
     .news-headline {
-      font-size: clamp(1.3rem, 2.1vw, 2.3rem);
-      line-height: 1.2;
+      font-size: clamp(1.05rem, 1.5vw, 1.7rem);
+      line-height: 1.25;
       font-weight: 700;
     }
 
@@ -247,17 +253,17 @@
 
     .news-summary {
       color: #cbd5e1;
-      font-size: clamp(1rem, 1.1vw, 1.2rem);
-      line-height: 1.55;
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
 
     .news-status {
       margin-top: auto;
-      padding-top: 16px;
+      padding-top: 10px;
       border-top: 1px solid #28354d;
       color: #94a3b8;
-      font-size: 0.8rem;
-      line-height: 1.5;
+      font-size: 0.75rem;
+      line-height: 1.4;
     }
 
     .news-status a {
@@ -269,7 +275,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 13px;
+      padding: 8px 13px;
       background: #181f2e;
       border-top: 1px solid #222c3f;
       flex-shrink: 0;
@@ -282,7 +288,7 @@
 
     .news-control-btn {
       min-width: 40px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border: 1px solid #334155;
       border-radius: 7px;
       background: #1e293b;
@@ -295,9 +301,16 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* =====================================================
-       RECHTE SPALTE: CHART-SLIDES
-       ===================================================== */
+    /* Unten: Wirtschaftsnachrichten */
+
+    .economy-widget {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================
+       RECHTE SPALTE: CHARTS
+       ========================================= */
 
     .charts-panel {
       position: relative;
@@ -354,9 +367,9 @@
       height: 100%;
     }
 
-    /* =====================================================
+    /* =========================================
        TICKER
-       ===================================================== */
+       ========================================= */
 
     footer {
       height: 46px;
@@ -366,9 +379,9 @@
       flex-shrink: 0;
     }
 
-    /* =====================================================
+    /* =========================================
        KLEINERE BILDSCHIRME
-       ===================================================== */
+       ========================================= */
 
     @media (max-width: 1100px) {
       header {
@@ -388,31 +401,33 @@
 
     @media (max-width: 700px) {
       body {
+        height: 100vh;
         height: 100dvh;
       }
 
       main {
         grid-template-columns: 1fr;
-        grid-template-rows: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+        grid-template-rows: minmax(200px, 1fr) minmax(0, 1.2fr);
         gap: 10px;
         padding: 10px;
       }
 
+      .left-column {
+        grid-template-rows: minmax(220px, auto) minmax(220px, auto);
+        overflow-y: auto;
+      }
+
       .news-content {
-        padding: 14px;
-        gap: 10px;
+        padding: 12px;
+        gap: 8px;
       }
 
       .news-headline {
-        font-size: 1.2rem;
+        font-size: 1.05rem;
       }
 
       .news-summary {
-        font-size: 0.9rem;
-      }
-
-      .news-status {
-        padding-top: 8px;
+        font-size: 0.85rem;
       }
 
       .grid-2,
@@ -439,9 +454,9 @@
 </head>
 
 <body>
-  <!-- =====================================================
+  <!-- =========================================
        KOPFZEILE
-       ===================================================== -->
+       ========================================= -->
 
   <header>
     <div class="brand">
@@ -496,66 +511,98 @@
   </div>
 
   <main>
-    <!-- ===================================================
-         LINKE SPALTE: TAGESSCHAU-NACHRICHTEN
-         =================================================== -->
+    <!-- =========================================
+         LINKE SPALTE
+         ========================================= -->
 
-    <aside class="card news-panel" aria-label="Tagesschau-Nachrichten">
-      <div class="card-header news-title">
-        <span>📰 Aktuelle Tagesschau-Nachrichten</span>
-        <span>tagesschau.de</span>
-      </div>
+    <div class="left-column">
 
-      <div class="news-content">
-        <div class="news-source">Tagesschau</div>
+      <!-- OBEN: TAGESSCHAU -->
 
-        <time id="news-date" class="news-date"></time>
-
-        <h2 id="news-headline" class="news-headline">
-          Nachrichten werden geladen …
-        </h2>
-
-        <p id="news-summary" class="news-summary"></p>
-
-        <div id="news-status" class="news-status" role="status">
-          Verbindung zur Tagesschau wird hergestellt.
-        </div>
-      </div>
-
-      <div class="news-controls">
-        <div class="news-control-buttons">
-          <button
-            class="news-control-btn"
-            type="button"
-            onclick="previousNews()"
-            aria-label="Vorherige Nachricht"
-          >
-            ◀
-          </button>
-
-          <button
-            class="news-control-btn"
-            type="button"
-            onclick="nextNews()"
-            aria-label="Nächste Nachricht"
-          >
-            ▶
-          </button>
+      <aside
+        class="card"
+        aria-label="Tagesschau-Nachrichten"
+      >
+        <div class="card-header news-title">
+          <span>📰 Aktuelle Tagesschau-Nachrichten</span>
+          <span>tagesschau.de</span>
         </div>
 
-        <span id="news-counter" class="news-counter">
-          0 / 0
-        </span>
-      </div>
-    </aside>
+        <div class="news-content">
+          <div class="news-source">Tagesschau</div>
 
-    <!-- ===================================================
+          <time id="news-date" class="news-date"></time>
+
+          <h2 id="news-headline" class="news-headline">
+            Nachrichten werden geladen …
+          </h2>
+
+          <p id="news-summary" class="news-summary"></p>
+
+          <div
+            id="news-status"
+            class="news-status"
+            role="status"
+          >
+            Verbindung zur Tagesschau wird hergestellt.
+          </div>
+        </div>
+
+        <div class="news-controls">
+          <div class="news-control-buttons">
+            <button
+              class="news-control-btn"
+              type="button"
+              onclick="previousNews()"
+              aria-label="Vorherige Nachricht"
+            >
+              ◀
+            </button>
+
+            <button
+              class="news-control-btn"
+              type="button"
+              onclick="nextNews()"
+              aria-label="Nächste Nachricht"
+            >
+              ▶
+            </button>
+          </div>
+
+          <span id="news-counter" class="news-counter">
+            0 / 0
+          </span>
+        </div>
+      </aside>
+
+      <!-- UNTEN: WIRTSCHAFTSNACHRICHTEN -->
+
+      <section
+        class="card"
+        aria-label="Wirtschafts- und Börsennachrichten"
+      >
+        <div class="card-header news-title">
+          <span>📈 Wirtschafts- und Börsennachrichten</span>
+          <span>TradingView</span>
+        </div>
+
+        <div class="card-body">
+          <div
+            id="economy-widget"
+            class="economy-widget"
+          ></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =========================================
          RECHTE SPALTE: WECHSELNDE CHARTS
-         =================================================== -->
+         ========================================= -->
 
     <div class="charts-panel">
 
-      <!-- SLIDE 1: Aktien -->
+      <!-- SLIDE 1: AKTIEN -->
 
       <section
         class="slide active"
@@ -598,7 +645,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 2: DAX und ETFs -->
+      <!-- SLIDE 2: DAX UND ETFS -->
 
       <section
         class="slide"
@@ -671,7 +718,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 3: Branchen und Regionen -->
+      <!-- SLIDE 3: BRANCHEN UND REGIONEN -->
 
       <section
         class="slide"
@@ -683,7 +730,9 @@
 
           <div class="card">
             <div class="card-header etf-title">
-              <span>ETF · STOXX Europe 600 Construction &amp; Materials</span>
+              <span>
+                ETF · STOXX Europe 600 Construction &amp; Materials
+              </span>
               <span>XETR:EXV8</span>
             </div>
 
@@ -732,26 +781,26 @@
     </div>
   </main>
 
-  <!-- =====================================================
+  <!-- =========================================
        TICKER-LAUFBAND
-       ===================================================== -->
+       ========================================= -->
 
   <footer>
     <div id="ticker-widget"></div>
   </footer>
 
   <script>
-    /* =====================================================
+    /* =========================================
        EINSTELLUNGEN
-       ===================================================== */
+       ========================================= */
 
-    // Alle 20 Sekunden die Chart-Übersicht wechseln.
+    // Chart-Übersicht alle 20 Sekunden wechseln.
     const SLIDE_DURATION_MS = 20000;
 
-    // Alle 12 Sekunden eine andere Tagesschau-Meldung anzeigen.
+    // Tagesschau-Meldung alle 12 Sekunden wechseln.
     const NEWS_ROTATION_MS = 12000;
 
-    // Alle fünf Minuten neue Meldungen abrufen.
+    // Tagesschau-Meldungen alle fünf Minuten aktualisieren.
     const NEWS_REFRESH_MS = 5 * 60 * 1000;
 
     // Maximale Anzahl gespeicherter Meldungen.
@@ -760,9 +809,11 @@
     const TAGESSCHAU_API =
       'https://www.tagesschau.de/api2u/news/';
 
-    /* =====================================================
+    const TICK_MS = 200;
+
+    /* =========================================
        UHR
-       ===================================================== */
+       ========================================= */
 
     function updateClock() {
       const now = new Date();
@@ -778,9 +829,9 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    /* =====================================================
-       CHART-SLIDE-STEUERUNG
-       ===================================================== */
+    /* =========================================
+       SLIDE-STEUERUNG
+       ========================================= */
 
     const slides = document.querySelectorAll('.slide');
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -799,8 +850,6 @@
     let slideElapsed = 0;
     let newsElapsed = 0;
 
-    const TICK_MS = 200;
-
     function goToSlide(index) {
       slides[currentSlide].classList.remove('active');
       tabBtns[currentSlide].classList.remove('active');
@@ -815,7 +864,8 @@
       activeSlide.classList.add('active');
       tabBtns[currentSlide].classList.add('active');
 
-      categoryBadge.textContent = activeSlide.dataset.category;
+      categoryBadge.textContent =
+        activeSlide.dataset.category;
 
       if (activeSlide.dataset.type === 'aktien') {
         categoryBadge.className = 'badge badge-aktien';
@@ -829,8 +879,13 @@
     function togglePause() {
       isPaused = !isPaused;
 
-      pauseBtn.textContent = isPaused ? '▶ Start' : '⏸ Auto';
-      pauseBtn.setAttribute('aria-pressed', String(isPaused));
+      pauseBtn.textContent =
+        isPaused ? '▶ Start' : '⏸ Auto';
+
+      pauseBtn.setAttribute(
+        'aria-pressed',
+        String(isPaused)
+      );
     }
 
     setInterval(function () {
@@ -855,7 +910,7 @@
       }
     }, TICK_MS);
 
-    // Pfeiltasten links/rechts wechseln die Chart-Übersicht.
+    // Pfeiltasten wechseln die Chart-Übersicht.
     document.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowRight') {
         goToSlide(currentSlide + 1);
@@ -864,18 +919,23 @@
       }
     });
 
-    /* =====================================================
+    /* =========================================
        TRADINGVIEW-WIDGETS
-       ===================================================== */
+       ========================================= */
 
     function createTradingViewWidget(target, scriptName, config) {
       const container = document.createElement('div');
-      container.className = 'tradingview-widget-container';
+
+      container.className =
+        'tradingview-widget-container';
 
       const widget = document.createElement('div');
-      widget.className = 'tradingview-widget-container__widget';
+
+      widget.className =
+        'tradingview-widget-container__widget';
 
       const script = document.createElement('script');
+
       script.type = 'text/javascript';
       script.async = true;
 
@@ -888,7 +948,7 @@
       container.appendChild(widget);
       target.appendChild(container);
 
-      // Das Skript erst hinzufügen, nachdem der Container im DOM ist.
+      // Skript erst anhängen, wenn der Container im DOM ist.
       container.appendChild(script);
     }
 
@@ -903,7 +963,7 @@
             'embed-widget-symbol-overview.js',
             {
               symbols: [
-                [name, symbol + '|12M']
+                [name, symbol + '|1D']
               ],
 
               chartOnly: false,
@@ -927,11 +987,10 @@
 
               fontSize: '13',
               valuesTracking: '1',
-
               changeMode: 'price-and-percent',
               chartType: 'area',
 
-              // Jahresansicht zuerst; weitere Zeiträume sind auswählbar.
+              // Jahreszeitraum zuerst, weitere Zeiträume auswählbar.
               dateRanges: [
                 '12m|1D',
                 '1d|1',
@@ -942,6 +1001,23 @@
               ]
             }
           );
+        }
+      );
+    }
+
+    function initializeEconomyNews() {
+      createTradingViewWidget(
+        document.getElementById('economy-widget'),
+        'embed-widget-timeline.js',
+        {
+          feedMode: 'market',
+          market: 'stock',
+          isTransparent: true,
+          displayMode: 'regular',
+          width: '100%',
+          height: '100%',
+          colorTheme: 'dark',
+          locale: 'de_DE'
         }
       );
     }
@@ -1000,11 +1076,12 @@
     }
 
     initializeCharts();
+    initializeEconomyNews();
     initializeTicker();
 
-    /* =====================================================
+    /* =========================================
        TAGESSCHAU-NACHRICHTEN
-       ===================================================== */
+       ========================================= */
 
     const newsDate =
       document.getElementById('news-date');
@@ -1064,6 +1141,7 @@
       newsHeadline.replaceChildren();
 
       const link = document.createElement('a');
+
       link.href = item.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -1104,7 +1182,9 @@
 
       if (newsItems.length === 0) return;
 
-      currentNews = (currentNews + 1) % newsItems.length;
+      currentNews =
+        (currentNews + 1) % newsItems.length;
+
       renderNews();
     }
 
@@ -1124,11 +1204,12 @@
 
       const message = document.createTextNode(
         newsItems.length > 0
-          ? 'Aktualisierung fehlgeschlagen. Die zuletzt geladenen Meldungen bleiben sichtbar. '
+          ? 'Aktualisierung fehlgeschlagen. Zuletzt geladene Meldungen bleiben sichtbar. '
           : 'Nachrichten konnten nicht geladen werden. '
       );
 
       const link = document.createElement('a');
+
       link.href = 'https://www.tagesschau.de/';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -1169,20 +1250,25 @@
 
           items.push({
             url: url,
+
             title:
               typeof item.title === 'string' && item.title
                 ? item.title
                 : 'Meldung öffnen',
+
             summary:
               typeof item.firstSentence === 'string'
                 ? item.firstSentence
                 : '',
+
             date: item.date || ''
           });
         }
 
         if (items.length === 0) {
-          throw new Error('Keine verwendbaren Meldungen erhalten');
+          throw new Error(
+            'Keine verwendbaren Meldungen erhalten'
+          );
         }
 
         newsItems = items;
